@@ -163,6 +163,17 @@ textarea{resize:vertical;min-height:120px;line-height:1.55}
 .slip .t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px}
 .slip .m{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font:400 11.5px/1.4 var(--mono);color:rgba(20,27,42,.55)}
 .slip .m .v{color:#2C6B47}.slip .m .x{color:var(--red)}
+.slip .m .ttl{color:#8A5A12}
+.slip.pin{box-shadow:inset 3px 0 0 var(--red)}
+.composer .opts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.composer .opts select{flex:1;min-width:0}
+.qwrap{position:relative;flex:1;min-width:220px;display:flex}
+.qwrap input{flex:1;padding-right:190px}
+.qwrap .sem{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:rgba(20,27,42,.45);white-space:nowrap}
+.qwrap .sem.on{color:#2C6B47}
+.qwrap input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.composer .opts select{font:400 14px/1.2 var(--mono);letter-spacing:.02em}
+@media (max-width:640px){.qwrap input{padding-right:12px}.qwrap .sem{position:static;transform:none;display:block;margin-top:6px}.qwrap{flex-direction:column}}
 .slip .c{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .seal{width:30px;height:30px;flex:none}
 .seal.l{width:44px;height:44px}
@@ -657,13 +668,19 @@ footer .giant.in{letter-spacing:.14em;margin-right:-.14em;opacity:1}
       <div class="kv"><pre id="mcpCfg"></pre><button class="sq" data-copy="mcpCfg" aria-label="Copy config"><svg><use href="#copy"/></svg></button></div>
     </div>
     <div class="tools reveal">
-      <div><code>recall</code><p>Search the vault, decrypted locally, signatures checked.</p></div>
-      <div><code>remember</code><p>Seal and sign a new memory. Write keys only.</p></div>
-      <div><code>recent</code><p>The latest memories.</p></div>
+      <div><code>recall</code><p>Search by meaning. The model runs on the agent's machine, vectors stay sealed.</p></div>
+      <div><code>remember</code><p>Seal and sign a new memory, pinned or with a lifetime. Write keys only.</p></div>
+      <div><code>recent</code><p>The latest memories, pinned first.</p></div>
+      <div><code>pin</code><p>Pin a core fact so it ranks first.</p></div>
+      <div><code>expire</code><p>Give a memory a lifetime. When it ends, the server deletes the ciphertext.</p></div>
       <div><code>forget</code><p>Delete one memory. Write keys only.</p></div>
       <div><code>vault_info</code><p>Vault, access level, crypto in use.</p></div>
       <div><code>packs_browse</code><p>List the packs for sale.</p></div>
       <div><code>pack_buy</code><p>Pay one read over x402, decrypt it, import it if asked.</p></div>
+    </div>
+    <div class="cfg reveal">
+      <div><h3>Or three lines<br><em>of code.</em></h3><p>The SDK gives any agent the same sealed memory: decryption, semantic recall and signatures run in your process. It also hands you the tools, ready for function calling.</p></div>
+      <div class="kv"><pre id="sdkEx"></pre><button class="sq" data-copy="sdkEx" aria-label="Copy SDK example"><svg><use href="#copy"/></svg></button></div>
     </div>
     <div class="cfg reveal">
       <div><h3>Ask, pay,<br><em>ask again.</em></h3><p>Any client can buy a pack without the SDK: the payment is a plain USDG transfer on Robinhood Chain, chain id 4663.</p></div>
@@ -689,7 +706,11 @@ footer .giant.in{letter-spacing:.14em;margin-right:-.14em;opacity:1}
 
 <script type="module">
 
-import { createClient, createKeyClient, S, connectWallet, listWallets } from "/js/client.js";
+import { createClient, createKeyClient, S, connectWallet, listWallets, createRecall } from "/js/client.js";
+// V4 semantic recall: the model runs in this tab (WASM), files pinned by SHA-256, loaded on first use
+let EMB = null;
+const siteEmbedder = () => (EMB ||= import("/js/embed.js").then((m) => m.loadEmbedder(async (_n, p) => new Uint8Array(await (await fetch(p)).arrayBuffer()))).catch((e) => { EMB = null; throw e; }));
+const ENGINE = createRecall(siteEmbedder);
 
 const MCP_FILE = "__MCP__";
 const EXPLORER = "https://robinhoodchain.blockscout.com";
@@ -917,7 +938,28 @@ async function unlock() {
     await ST.client.unlock(); await loadMem(); toast("Vault open."); loadStatus();
   } catch (e) { fail(e); } finally { ST.busy = false; renderAll(); }
 }
-async function loadMem() { ST.mem = (await ST.client.memories()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); }
+async function loadMem() {
+  ST.client.setEmbedder?.(siteEmbedder);
+  ST.mem = (await ST.client.memories()).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
+  ST.hits = null;
+  if (ST.mem.length && "requestIdleCallback" in window) requestIdleCallback(() => siteEmbedder().catch(() => {}));
+}
+// semantic search over the decrypted memories in this tab (keywords answer instantly, meaning refines it)
+let semT = 0;
+function semSearch(q) {
+  clearTimeout(semT);
+  if (!q) { ST.hits = null; return; }
+  semT = setTimeout(async () => {
+    try {
+      const r = await ENGINE.recall(ST.mem, q, { limit: 200 });
+      if (ST.filter.trim() !== q || !r.semantic) return;
+      ST.hits = { q, list: r.hits };
+      const n = $("#memQ"), pos = n?.selectionStart, had = document.activeElement === n;
+      renderVault();
+      if (had) { const m = $("#memQ"); m.focus(); m.setSelectionRange(pos, pos); }
+    } catch {}
+  }, 220);
+}
 const unlocked = () => !!ST.client?.unlocked;
 const authorName = (m) => { if (member()) return m.by === ST.client.state.id ? "you" : m.by === "owner" ? "owner" : m.author || "teammate"; if (m.by === "owner") return m.author && m.author !== "owner" ? m.author : "you"; const g = (ST.client?.state?.agents || []).find((x) => x.id === m.by); return g ? g.label.replace(/^team:/, "") : m.author || "agent"; };
 const openBtn = (cls = "") => `<button class="b ${cls}" data-unlock ${ST.busy ? "disabled" : ""}>${ST.busy ? "Waiting for wallet" : ST.account ? "Sign to open" : "Open your vault"} <span class="arr">→</span></button>`;
@@ -951,7 +993,7 @@ function renderVault() {
       <p>Opening asks for one signature, two the first time to create the vault. No transaction, no gas. The same wallet always opens the same vault.</p><div class="row2">${openBtn()}<button class="b o" data-shared>Open a shared vault</button></div></div></div>`;
     return;
   }
-  const st = ST.client.state; const q = ST.filter.trim(); const shown = q ? S.search(ST.mem, q, 200) : ST.mem;
+  const st = ST.client.state; const q = ST.filter.trim(); const sem = q && ST.hits?.q === q; const shown = q ? (sem ? ST.hits.list : S.search(ST.mem, q, 200)) : ST.mem;
   const allSel = shown.length > 0 && shown.every((m) => ST.sel.has(m.id));
   const M = member(), canWrite = !M || st.scope === "write";
   el.innerHTML = `<div class="vhead"><div class="who">${seal(st.address, "l")}<div><b>${M ? "Shared vault " : ""}${short(st.address)}</b><div class="micro dim" style="margin-top:5px">${M ? `You are ${esc(st.label)} · ${st.scope === "write" ? "read and write" : "read only"}` : "Vault key v" + st.ver}</div></div></div>
@@ -959,11 +1001,13 @@ function renderVault() {
       <div class="act">${M ? "" : `<button class="b o s" id="importBtn">Import</button>`}${ST.mem.length ? `<button class="b o s" id="exportBtn">Export</button>` : ""}<button class="b o s" id="refreshBtn">Refresh</button><button class="b o s" id="lockBtn">${M ? "Leave" : "Lock"}</button></div></div>
     ${canWrite ? "" : `<p class="ro">Read only key. The owner can give you a read and write key.</p>`}
     <div class="composer" ${canWrite ? "" : "hidden"}><textarea id="memText" placeholder="Tell your agents something worth keeping." maxlength="20000" aria-label="New memory"></textarea>
-      <div class="side"><input type="text" id="memTags" placeholder="Tags, comma separated" maxlength="120" aria-label="Tags"><button class="b" id="sealBtn">Seal it <span class="arr">→</span></button><p class="hint">Sealed and signed in this tab before it is sent. Ctrl + Enter to seal.</p></div></div>
-    <div class="vtools"><input type="search" id="memQ" placeholder="Search ${M ? "this vault" : "your memories"}" value="${esc(ST.filter)}" aria-label="Search memories">
+      <div class="side"><input type="text" id="memTags" placeholder="Tags, comma separated" maxlength="120" aria-label="Tags">
+        <div class="opts"><select id="memTtl" aria-label="Lifetime"><option value="0">Keep forever</option><option value="1">Self-destruct in 1 day</option><option value="7">Self-destruct in 7 days</option><option value="30">Self-destruct in 30 days</option></select><label class="chk sm"><input type="checkbox" id="memPin"> Pin</label></div>
+        <button class="b" id="sealBtn">Seal it <span class="arr">→</span></button><p class="hint">Sealed and signed in this tab before it is sent. Ctrl + Enter to seal.</p></div></div>
+    <div class="vtools"><div class="qwrap"><input type="search" id="memQ" placeholder="Ask ${M ? "this vault" : "your memories"} anything" value="${esc(ST.filter)}" aria-label="Search memories by meaning"><span class="sem micro ${sem ? "on" : ""}">${sem ? "Semantic · on this device" : q ? "Keywords" : "Search by meaning"}</span></div>
       ${!M && shown.length ? `<label class="chk sm"><input type="checkbox" id="selAll" ${allSel ? "checked" : ""}> Select all</label>` : ""}${M ? "" : `<span class="micro">Select memories to sell them as a pack</span>`}</div>
     <div class="slips">${shown.length ? shown.map(slip).join("") : `<div class="void">${q ? "No match." : M ? "This vault is empty." : "An empty vessel. Seal your first memory above, or import your history."}</div>`}</div>`;
-  $("#memQ").addEventListener("input", (e) => { ST.filter = e.target.value; const pos = e.target.selectionStart; renderVault(); const n = $("#memQ"); n.focus(); n.setSelectionRange(pos, pos); });
+  $("#memQ").addEventListener("input", (e) => { ST.filter = e.target.value; semSearch(e.target.value.trim()); const pos = e.target.selectionStart; renderVault(); const n = $("#memQ"); n.focus(); n.setSelectionRange(pos, pos); });
   $("#memText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sealMemory(); } });
   $("#sealBtn").addEventListener("click", sealMemory);
   $("#selAll")?.addEventListener("change", (e) => { shown.forEach((m) => (e.target.checked ? ST.sel.add(m.id) : ST.sel.delete(m.id))); renderVault(); renderSel(); renderPublish(); });
@@ -974,17 +1018,18 @@ function renderVault() {
 }
 function slip(m) {
   const M = member(), canWrite = !M || ST.client.state.scope === "write";
-  if (M) return `<div class="slip nosel"><div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</div></div>
-    <div class="c">${seal(m.id)}${canWrite ? `<button class="lk r" data-forget="${m.id}">Forget</button>` : ""}</div></div>`;
-  return `<div class="slip ${ST.sel.has(m.id) ? "on" : ""}"><input class="tick" type="checkbox" data-sel="${m.id}" ${ST.sel.has(m.id) ? "checked" : ""} aria-label="Select for a pack">
-    <div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</div></div>
-    <div class="c">${seal(m.id)}<button class="lk r" data-forget="${m.id}">Forget</button></div></div>`;
+  if (M) return `<div class="slip nosel ${m.pin ? "pin" : ""}"><div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}${m.exp ? `<span class="ttl">self-destructs ${day(m.exp)}</span>` : ""}</div></div>
+    <div class="c">${seal(m.id)}${canWrite ? `<button class="lk" data-pin="${m.id}">${m.pin ? "Unpin" : "Pin"}</button><button class="lk r" data-forget="${m.id}">Forget</button>` : ""}</div></div>`;
+  return `<div class="slip ${ST.sel.has(m.id) ? "on" : ""} ${m.pin ? "pin" : ""}"><input class="tick" type="checkbox" data-sel="${m.id}" ${ST.sel.has(m.id) ? "checked" : ""} aria-label="Select for a pack">
+    <div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}${m.exp ? `<span class="ttl">self-destructs ${day(m.exp)}</span>` : ""}</div></div>
+    <div class="c">${seal(m.id)}<button class="lk" data-pin="${m.id}">${m.pin ? "Unpin" : "Pin"}</button><button class="lk r" data-forget="${m.id}">Forget</button></div></div>`;
 }
 async function sealMemory() {
   const text = $("#memText").value.trim(); if (!text) { $("#memText").focus(); return toast("Write something first.", true); }
   const tags = $("#memTags").value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 8);
   const b = $("#sealBtn"); b.disabled = true; b.textContent = "Sealing";
-  try { await ST.client.remember(text, tags); await loadMem(); renderAll(); toast("Sealed and signed."); loadStatus(); } catch (e) { fail(e); b.disabled = false; b.innerHTML = 'Seal it <span class="arr">→</span>'; }
+  const ttl = +$("#memTtl").value, pin = $("#memPin").checked;
+  try { await ST.client.remember(text, tags, { ttlDays: ttl, pin }); await loadMem(); renderAll(); toast("Sealed and signed."); loadStatus(); } catch (e) { fail(e); b.disabled = false; b.innerHTML = 'Seal it <span class="arr">→</span>'; }
 }
 function renderSel() {
   const n = unlocked() && !member() ? ST.sel.size : 0, b = $("#selbar");
@@ -1006,6 +1051,12 @@ document.addEventListener("click", async (e) => {
   const sp = e.target.closest("[data-step]"); if (sp) return goStep(sp.dataset.step);
   if (e.target.closest("[data-shared]")) return sharedDlg();
   if (e.target.closest("[data-sell]")) return sellDlg();
+  const pn = e.target.closest("[data-pin]");
+  if (pn) {
+    const m = ST.mem.find((x) => x.id === pn.dataset.pin); pn.disabled = true;
+    try { await ST.client.update(pn.dataset.pin, { pin: !m?.pin }); await loadMem(); renderAll(); toast(m?.pin ? "Unpinned." : "Pinned. Your agents see it first."); } catch (er) { fail(er); pn.disabled = false; }
+    return;
+  }
   const f = e.target.closest("[data-forget]");
   if (f) {
     const m = ST.mem.find((x) => x.id === f.dataset.forget);
@@ -1050,7 +1101,7 @@ function sharedDlg() {
 async function exportVault() {
   if (!(await ask("Export your vault?", `This downloads ${plural(ST.mem.length, "memory", "memories")} as a decrypted JSON file. Anyone who gets the file can read it, so keep it somewhere safe.`, "Download"))) return;
   const st = ST.client.state;
-  const data = { vault: st.address, exported: new Date().toISOString(), source: location.origin, memories: ST.mem.map((m) => ({ id: m.id, ts: m.ts, author: authorName(m), signed: !!m.verified, tags: m.tags || [], text: m.text })) };
+  const data = { vault: st.address, exported: new Date().toISOString(), source: location.origin, memories: ST.mem.map((m) => ({ id: m.id, ts: m.ts, author: authorName(m), signed: !!m.verified, tags: m.tags || [], text: m.text, ...(m.pin ? { pin: true } : {}), ...(m.exp ? { exp: m.exp } : {}) })) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   a.download = `argos-vault-${st.address.slice(2, 8)}-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1064,6 +1115,12 @@ function parseImport(name, text) {
   const out = []; let src = "notes";
   if (/\.json$/i.test(name) || /^\s*[\[{]/.test(text)) {
     let d; try { d = JSON.parse(text); } catch { throw new Error("This JSON file could not be read."); }
+    if (d && Array.isArray(d.memories) && d.vault) {
+      const now = Date.now();
+      const items = d.memories.filter((m) => m && typeof m.text === "string" && m.text.trim() && (!m.exp || m.exp > now + 60000))
+        .map((m) => ({ text: String(m.text).slice(0, 20000), tags: Array.isArray(m.tags) ? m.tags.map(String).slice(0, 8) : [], ts: m.ts, pin: !!m.pin, exp: m.exp || undefined, author: m.author }));
+      return { src: "ARGOS backup", items, restore: true };
+    }
     const arr = Array.isArray(d) ? d : Array.isArray(d.conversations) ? d.conversations : [d];
     for (const c of arr) {
       if (typeof c === "string") { src = "list"; out.push({ text: clip(c) }); continue; }
@@ -1085,7 +1142,7 @@ function parseImport(name, text) {
 }
 function importDlg() {
   let parsed = null;
-  openDlg("Import memories", `<p class="dlg-p">Bring your history in. Drop a ChatGPT or Claude export (conversations.json), a JSON list, or a text file with one memory per paragraph.</p>
+  openDlg("Import memories", `<p class="dlg-p">Bring your history in. Drop an ARGOS backup to restore a vault, a ChatGPT or Claude export (conversations.json), a JSON list, or a text file with one memory per paragraph.</p>
     <label class="drop" id="drop"><input type="file" id="impFile" accept=".json,.txt,.md,application/json,text/plain" hidden><b>Choose a file</b><span>or drop it here</span></label>
     <div id="impPrev"></div>
     <p class="dlg-note">The file is read in this tab. Only your own messages are kept, and each memory is sealed and signed here before it is sent.</p>
@@ -1096,8 +1153,8 @@ function importDlg() {
     try {
       parsed = parseImport(f.name, await f.text());
       const n = parsed.items.length;
-      $("#impPrev").innerHTML = n ? `<div class="dlg-list"><div class="micro">${plural(n, "memory", "memories")} found${parsed.src !== "notes" && parsed.src !== "list" ? " in your " + parsed.src + " export" : ""}</div><ul>${parsed.items.slice(0, 3).map((x) => `<li>${esc(x.text.slice(0, 180))}${x.text.length > 180 ? "…" : ""}</li>`).join("")}${n > 3 ? `<li class="more">and ${n - 3} more</li>` : ""}</ul></div>` : `<p class="dlg-p">Nothing to import in this file.</p>`;
-      const b = $("#impBtn"); b.disabled = !n; b.textContent = n ? `Seal and import ${n}` : "Import";
+      $("#impPrev").innerHTML = n ? `<div class="dlg-list"><div class="micro">${plural(n, "memory", "memories")} found${parsed.restore ? " in this ARGOS backup, pins and lifetimes kept" : parsed.src !== "notes" && parsed.src !== "list" ? " in your " + parsed.src + " export" : ""}</div><ul>${parsed.items.slice(0, 3).map((x) => `<li>${esc(x.text.slice(0, 180))}${x.text.length > 180 ? "…" : ""}</li>`).join("")}${n > 3 ? `<li class="more">and ${n - 3} more</li>` : ""}</ul></div>` : `<p class="dlg-p">Nothing to import in this file.</p>`;
+      const b = $("#impBtn"); b.disabled = !n; b.textContent = n ? (parsed.restore ? `Restore ${n}` : `Seal and import ${n}`) : "Import";
     } catch (e) { fail(e); }
   };
   $("#impFile").addEventListener("change", (e) => show(e.target.files[0]));
@@ -1110,7 +1167,7 @@ function importDlg() {
     try {
       for (let i = 0; i < items.length; i += 100) {
         b.textContent = `Sealing ${Math.min(i + 100, items.length)} of ${items.length}`;
-        await ST.client.importMany(items.slice(i, i + 100).map((x) => ({ text: x.text, tags: [...new Set([...(x.tags || []), tag === "notes" || tag === "list" ? "import" : tag])], source: "import " + parsed.src })));
+        await ST.client.importMany(items.slice(i, i + 100).map((x) => parsed.restore ? { ...x, source: "restore" } : ({ text: x.text, tags: [...new Set([...(x.tags || []), tag === "notes" || tag === "list" ? "import" : tag])], source: "import " + parsed.src })));
       }
       D.lock = false; closeDlg(); await loadMem(); renderAll(); loadStatus(); toast(plural(items.length, "memory", "memories") + " sealed and imported.");
     } catch (e) { D.lock = false; fail(e); await loadMem().catch(() => {}); renderAll(); b.disabled = false; b.textContent = "Retry"; }
@@ -1311,6 +1368,14 @@ async function renderPublish() {
 
 function renderBuild() {
   $("#mcpCfg").textContent = JSON.stringify({ mcpServers: { argos: { command: "npx", args: ["-y", location.origin + "/mcp/" + MCP_FILE], env: { VAULT_KEY: "sm1.your-key-from-the-eyes" } } } }, null, 2);
+  $("#sdkEx").textContent = `npm i ${location.origin}/sdk/argos-memory.tgz
+
+import { connect } from "argos-memory";
+const memory = connect({ key: process.env.VAULT_KEY });
+
+await memory.remember("Allergic to peanuts", { pin: true });
+await memory.recall("what food should I avoid?");
+const tools = memory.tools(); // recall, remember, forget`;
   $("#x402ex").textContent = `# 1. ask: the answer is 402 with the payment terms
 curl -s ${location.origin}/api/x402/packs/PACK_ID
 
