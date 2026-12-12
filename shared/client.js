@@ -2,6 +2,8 @@
 // wallet: { address (0x...), signMessage(string) -> 0x signature (personal_sign), sendTransaction({ to, data }) -> tx hash }
 import * as S from "./sealed.js";
 export { S };
+import { plainOf, buildPlain, alive, createRecall } from "./recall.js";
+export { plainOf, buildPlain, alive, createRecall };
 export { connectWallet, listWallets } from "./evmwallet.js";
 
 export const CHAIN_ID = 4663;
@@ -24,6 +26,8 @@ export async function waitReceipt(origin, hash, ms = 120000) {
 export function createClient({ base = "", brand, wallet }) {
   const origin = base || (typeof location !== "undefined" ? location.origin : "");
   let st = null; // { addr, keys, dek, ver, me, pks }
+  let embedder = null;
+  const engine = createRecall(async () => (typeof embedder === "function" ? (embedder = embedder()) : embedder));
   const api = async (path, opt = {}) => {
     const r = await fetch(base + path, opt);
     const b = await r.json().catch(() => ({}));
@@ -81,18 +85,51 @@ export function createClient({ base = "", brand, wallet }) {
       return r.entries.map((entry) => {
         try { return S.openEntry({ vault: st.addr, dek: st.dek, entry, pkOf: (by) => st.pks[by] }); }
         catch { return { id: entry.id, ts: entry.ts, by: entry.by, verified: false, text: "(cannot decrypt)", tags: [] }; }
-      });
+      }).filter(alive);
     },
-    async remember(text, tags = []) {
+    // opts: { pin, ttlDays, expiresAt } ; the vector (if an embedder is set) is sealed with the text
+    async remember(text, tags = [], opts = {}) {
       need();
-      const plain = { text: String(text), tags, source: "owner", author: "owner", ts: Date.now() };
+      const plain = buildPlain({ text: String(text), tags, source: "owner", author: "owner", ts: Date.now() }, opts);
+      const v = await engine.vectorFor(plain.text + (tags.length ? " " + tags.join(" ") : "")).catch(() => null);
+      if (v) { plain.vec = v; plain.vm = "minilm-l6-v2"; }
       const e = S.sealEntry({ vault: st.addr, dek: st.dek, ver: st.ver, by: "owner", dsaSk: st.keys.dsaSk, plain });
+      if (plain.exp) e.exp = plain.exp;
       await post(`/api/v/${st.addr}/entries`, e);
       return e.id;
     },
-    async importMany(items) { // [{text, tags}]
+    // re-seal one memory with new pin / expiry (same id, signed again by the owner)
+    async update(id, opts = {}) {
       need();
-      const list = items.map((it, i) => S.sealEntry({ vault: st.addr, dek: st.dek, ver: st.ver, by: "owner", dsaSk: st.keys.dsaSk, plain: { text: it.text, tags: it.tags || [], source: it.source || "import", author: "owner", ts: Date.now() + i } }));
+      const m = (await c.memories()).find((x) => x.id === id);
+      if (!m) throw new Error("memory not found");
+      const plain = plainOf(m);
+      if ("pin" in opts) { if (opts.pin) plain.pin = true; else delete plain.pin; }
+      if ("ttlDays" in opts || "expiresAt" in opts) { delete plain.exp; Object.assign(plain, buildPlain({}, opts)); }
+      const e = S.sealEntry({ vault: st.addr, dek: st.dek, ver: st.ver, by: "owner", dsaSk: st.keys.dsaSk, plain, id });
+      if (plain.exp) e.exp = plain.exp;
+      await post(`/api/v/${st.addr}/entries`, e);
+      return id;
+    },
+    async recall(query, opts) { return engine.recall(await c.memories(), query, opts); },
+    setEmbedder(e) { embedder = e; },
+    // items: [{text, tags, pin?, exp?, ts?}] (packs, or a vault export being restored)
+    async importMany(items, { onProgress = () => {} } = {}) {
+      need();
+      const now = Date.now();
+      const keep = items.filter((it) => it && typeof it.text === "string" && it.text.trim() && (!it.exp || it.exp > now + 60000));
+      const list = [];
+      for (const [i, it] of keep.entries()) {
+        const plain = { text: it.text, tags: (it.tags || []).map(String).slice(0, 8), source: it.source || "import", author: it.author || "owner", ts: it.ts || now + i };
+        if (it.pin) plain.pin = true;
+        if (it.exp) plain.exp = it.exp;
+        const v = await engine.vectorFor(plain.text + (plain.tags.length ? " " + plain.tags.join(" ") : "")).catch(() => null);
+        if (v) { plain.vec = v; plain.vm = "minilm-l6-v2"; }
+        const e = S.sealEntry({ vault: st.addr, dek: st.dek, ver: st.ver, by: "owner", dsaSk: st.keys.dsaSk, plain });
+        if (plain.exp) e.exp = plain.exp;
+        list.push(e);
+        onProgress(i + 1, keep.length);
+      }
       for (let i = 0; i < list.length; i += 200) await post(`/api/v/${st.addr}/entries`, { entries: list.slice(i, i + 200) });
       return list.length;
     },
@@ -122,7 +159,7 @@ export function createClient({ base = "", brand, wallet }) {
       const dek = S.randomBytes(32);
       const ver = st.ver + 1;
       const entries = mem.filter((m) => m.text !== "(cannot decrypt)").map((m) => S.sealEntry({ vault: st.addr, dek, ver, by: "owner", dsaSk: st.keys.dsaSk, id: m.id,
-        plain: { text: m.text, tags: m.tags || [], source: m.source, author: m.author || m.by, ts: m.ts } }));
+        plain: { ...plainOf(m), author: m.author || m.by } })).map((e, i) => { const x = mem.filter((m) => m.text !== "(cannot decrypt)")[i]; if (x.exp) e.exp = x.exp; return e; });
       const wraps = { owner: S.wrapKey(dek, st.keys.kemPk) };
       for (const g of st.me.grants || []) if (!g.revoked && (!g.expires || g.expires > Date.now())) wraps[g.id] = S.wrapKey(dek, g.kemPk);
       await post(`/api/v/${st.addr}/rotate`, { ver, entries, wraps });
@@ -218,10 +255,12 @@ export function createKeyClient({ base = "", key }) {
   const keys = S.agentKeys(k.seed);
   const auth = { authorization: `Agent ${k.grantId}.${keys.auth}` };
   let st = null;
+  let embedder = null;
+  const engine = createRecall(async () => (typeof embedder === "function" ? (embedder = embedder()) : embedder));
   const api = async (path, opt = {}) => {
     const r = await fetch(base + path, opt);
     const b = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(r.status === 401 ? "This key was closed or has expired." : b.error || "HTTP " + r.status); e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error(r.status === 401 ? "This key was closed (revoked) or has expired." : b.error || "HTTP " + r.status); e.status = r.status; throw e; }
     return b;
   };
   async function load() {
@@ -241,22 +280,42 @@ export function createKeyClient({ base = "", key }) {
     async sync() { await load(); return c.state; },
     lock() { st = null; },
     async memories() {
+      if (!st) await load();
       const r = await api(`/api/v/${k.vault}/entries`, { headers: auth });
       if (r.ver !== st.ver) { await load(); return c.memories(); }
       return r.entries.map((entry) => {
         try { return S.openEntry({ vault: k.vault, dek: st.dek, entry, pkOf: (by) => st.pks[by] }); }
         catch { return { id: entry.id, ts: entry.ts, by: entry.by, verified: false, text: "(cannot decrypt)", tags: [] }; }
-      });
+      }).filter(alive);
     },
-    async remember(text, tags = []) {
-      if (st.me.scope !== "write") throw new Error("This key is read only.");
-      const plain = { text: String(text), tags, source: name(), author: name(), ts: Date.now() };
-      const e = S.sealEntry({ vault: k.vault, dek: st.dek, ver: st.ver, by: k.grantId, dsaSk: keys.dsaSk, plain });
-      try { await api(`/api/v/${k.vault}/entries`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(e) }); }
-      catch (er) { if (er.status === 409) { await load(); return c.remember(text, tags); } throw er; }
-      return e.id;
+    async remember(text, tags = [], opts = {}) {
+      if (!st) await load();
+      if (st.me.scope !== "write") throw new Error("This key is read-only.");
+      const plain = buildPlain({ text: String(text), tags, source: name(), author: name(), ts: Date.now() }, opts);
+      const v = await engine.vectorFor(plain.text + (tags.length ? " " + tags.join(" ") : "")).catch(() => null);
+      if (v) { plain.vec = v; plain.vm = "minilm-l6-v2"; }
+      return put(plain);
     },
+    async update(id, opts = {}) {
+      if (!st) await load();
+      if (st.me.scope !== "write") throw new Error("This key is read-only.");
+      const m = (await c.memories()).find((x) => x.id === id);
+      if (!m) throw new Error("memory not found");
+      const plain = plainOf(m);
+      if ("pin" in opts) { if (opts.pin) plain.pin = true; else delete plain.pin; }
+      if ("ttlDays" in opts || "expiresAt" in opts) { delete plain.exp; Object.assign(plain, buildPlain({}, opts)); }
+      return put(plain, id);
+    },
+    async recall(query, opts) { if (!st) await load(); return engine.recall(await c.memories(), query, opts); },
+    setEmbedder(e) { embedder = e; },
     forget: (id) => api(`/api/v/${k.vault}/entries/${id}`, { method: "DELETE", headers: auth }),
   };
+  async function put(plain, id) {
+    const e = S.sealEntry({ vault: k.vault, dek: st.dek, ver: st.ver, by: k.grantId, dsaSk: keys.dsaSk, plain, id });
+    if (plain.exp) e.exp = plain.exp;
+    try { await api(`/api/v/${k.vault}/entries`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(e) }); }
+    catch (er) { if (er.status === 409) { await load(); return put(plain, id); } throw er; }
+    return e.id;
+  }
   return c;
 }

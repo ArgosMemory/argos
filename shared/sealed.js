@@ -182,6 +182,32 @@ export function search(memories, query, limit = 8, tag) {
     .map((x) => x.m);
 }
 
+// --- semantic recall: meaning (cosine on local embeddings) + keywords + a little recency ---
+// vecOf(m) -> Float32Array | null ; qvec: embedding of the query (null = keywords only)
+export function hybridSearch(memories, query, qvec, vecOf, limit = 8, tag) {
+  const q = words(query);
+  const now = Date.now();
+  const scored = memories
+    .filter((m) => !tag || (m.tags || []).map((t) => t.toLowerCase()).includes(String(tag).toLowerCase()))
+    .map((m) => {
+      const w = words(m.text + " " + (m.tags || []).join(" "));
+      const set = new Set(w);
+      let k = 0;
+      for (const x of q) { if (set.has(x)) k += 1; else if (w.some((y) => y.startsWith(x) || x.startsWith(y))) k += 0.4; }
+      k = q.length ? k / q.length : 0;
+      const v = qvec && vecOf(m);
+      let sem = 0;
+      if (v) { sem = 0; for (let i = 0; i < v.length; i++) sem += v[i] * qvec[i]; }
+      const age = (now - (m.ts || 0)) / 864e5;
+      const s = (v ? 0.75 * sem + 0.25 * k : k) + 0.03 / (1 + age) + (m.pin ? 0.05 : 0);
+      return { m, s, sem: v ? sem : null, k };
+    })
+    .filter((x) => !q.length || x.k > 0 || (x.sem !== null && x.sem > 0.15))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit);
+  return scored.map((x) => ({ ...x.m, score: Math.round(x.s * 100) / 100 }));
+}
+
 // on-chain fingerprint of a pack: the seller sends a 0-value tx to itself with this data on Robinhood Chain
 export const packDigest = (ct, sig) => sha256hex(String(ct) + "." + String(sig));
 export const anchorData = (packId, digest) => "0x" + hex(utf8(`ARGOS pack ${packId} ${digest}`));
