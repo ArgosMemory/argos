@@ -1,0 +1,5 @@
+# Local development (wrangler dev). Copy to .dev.vars, never commit the real file.
+# Robinhood Chain RPC endpoint. The public RPC is rate limited, use a private one in production.
+RPC_URL=https://rpc.mainnet.chain.robinhood.com
+# 32 random bytes as hex: the server key that re-seals memory packs to buyers. Generate with: openssl rand -hex 32
+SEAL_SEED=
