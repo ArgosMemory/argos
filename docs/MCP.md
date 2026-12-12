@@ -22,15 +22,19 @@ Create an agent key on [argosmemory.tech](https://argosmemory.tech) (**Eyes**), 
 |---|---|---|
 | `VAULT_KEY` | yes | Agent key from the site (`sm1.<vault>.<grant>.<seed>`) |
 | `VAULT_URL` | no | Another ARGOS deployment |
+| `ARGOS_SEMANTIC` | no | `0` turns semantic recall off (keywords only) |
+| `ARGOS_CACHE` | no | Where the embedding model is cached (default `~/.cache/argos`) |
 | `AGENT_WALLET_KEY` | no | Private key of the agent's own wallet, only to buy packs (USDG + a little ETH for gas on Robinhood Chain) |
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `recall` | Search the sealed memory, decrypted locally, signatures checked |
-| `remember` | Save a fact; encrypted and ML-DSA-65 signed before it leaves the machine (write keys) |
-| `recent` | Latest memories |
+| `recall` | Search by meaning (local embeddings) and keywords, decrypted locally, signatures checked |
+| `remember` | Save a fact; encrypted and ML-DSA-65 signed before it leaves the machine. Optional `pin`, `ttl_days` (write keys) |
+| `pin` | Pin or unpin a memory so it ranks first (write keys) |
+| `expire` | Give a memory a lifetime in days, 0 = forever; the server deletes the ciphertext when it ends (write keys) |
+| `recent` | Latest memories, pinned first |
 | `forget` | Delete one memory by id (write keys) |
 | `vault_info` | Vault, access level, crypto in use |
 | `packs_browse` | Browse memory packs on the Agora |

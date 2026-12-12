@@ -20,7 +20,7 @@ The vault is created once with a second wallet signature (`initMessage`) that bi
 
 ```
 data key (DEK)       32 random bytes, one per vault version
-entry ciphertext     AES-256-GCM(DEK, {text, tags, source, author, ts}), AAD = vault | id | version
+entry ciphertext     AES-256-GCM(DEK, {text, tags, source, author, ts, vec?, vm?, pin?, exp?}), AAD = vault | id | version
 entry signature      ML-DSA-65(writer key, vault | id | version | writer | SHA-256(ciphertext))
 ```
 
@@ -46,11 +46,31 @@ Agent reads, writes and deletes, plus every grant, revoke and rotation, are reco
 4. **Claim.** The buyer signs `x402 memory pack <id> / tx: <hash> / key: <sha256 of buyer ML-KEM key>` with the paying wallet. The server checks the transfer on-chain (amount, recipient, success), checks the signer is the payer, then re-wraps the pack key from the server key to the buyer's ML-KEM key. A transaction hash can only be redeemed by the wallet that paid it, a limited number of times for retries.
 5. **Open.** The buyer decrypts locally, verifies the seller's ML-DSA-65 signature and, if anchored, recomputes the fingerprint and compares it with the on-chain transaction.
 
+## Semantic recall
+
+```
+model        all-MiniLM-L6-v2, int8 ONNX, 384 dimensions, run with onnxruntime-web (WebAssembly)
+files        /models/minilm-l6-v2-int8.onnx, /models/minilm-tokenizer.json, /models/ort.wasm
+pinning      SHA-256 of each file compiled into the client; any other file is refused
+vector       mean pooled, L2 normalised, quantised to int8 per vector, base64url: field `vec` inside the sealed memory
+ranking      0.75 x cosine + 0.25 x keyword match + small recency and pin boosts
+```
+
+Embeddings are computed where the plaintext is: in the owner's tab, in the MCP server or in the SDK. Memories written before V4 are embedded on the fly in memory when they are first searched. Vectors are never written to disk in clear and never sent to the server outside the sealed memory.
+
+## Lifetimes and pins
+
+- `exp` (ms timestamp) is sealed inside the memory and also sent in clear with the entry. The vault deletes expired entries on every request and on a Durable Object alarm set to the next expiry, and logs an `expire` event.
+- Clients hide any memory whose sealed `exp` has passed, whatever the server returns.
+- `pin` is sealed inside the memory. Pinned memories rank first in recall and lists. Pinning re-seals and re-signs the memory under the same id.
+- Rotation keeps `vec`, `pin` and `exp`.
+
 ## Reviews, previews, export
 
 - **Reviews**: signed by the wallet that paid (`ARGOS review <id> / tx / stars / text`), accepted only if a recorded payment for that pack matches the signer. Sellers cannot review their own packs.
 - **Preview**: the seller may publish one memory of the pack in plaintext. It is public by design.
 - **Export**: the client decrypts the vault and downloads it as JSON. Nothing is sent to the server.
+- **Restore**: an export can be imported into any vault. Each memory is re-sealed with the target vault's data key and re-signed by its owner; pins and lifetimes are kept, expired memories are skipped.
 
 ## What the server can and cannot see
 
@@ -59,6 +79,7 @@ Agent reads, writes and deletes, plus every grant, revoke and rotation, are reco
 | Ciphertext, signatures, public keys | Memory plaintext |
 | SHA-256 of auth secrets | Vault seed, agent seeds, ML-KEM decapsulation keys |
 | Access log metadata | The data key |
+| Expiry time of self-destructing memories | Embedding vectors (sealed with the text) |
 | Pack prices, titles, previews chosen by the seller | Vault memories that were never put in a pack |
 
 Packs for sale are wrapped to the server key so they can be re-sealed to buyers; this is the only content the server can open, and only for listed packs.

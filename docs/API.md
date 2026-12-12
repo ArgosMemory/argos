@@ -27,12 +27,12 @@ Authenticated with `Authorization: Owner <auth>` or `Authorization: Agent <grant
 | GET | `/keys` | anyone | Public keys (owner, grants) |
 | GET | `/me` | owner, agent | Own wrap of the data key, version, scope |
 | GET | `/entries` | owner, agent | Ciphertext entries |
-| POST | `/entries` | owner, write agent | Add sealed entries |
+| POST | `/entries` | owner, write agent | Add sealed entries (`{id, ver, by, ct, sig, exp?}`, `exp` = deletion time in ms) |
 | DELETE | `/entries/:id` | owner, write agent | Delete one entry |
 | POST | `/grants` | owner | Add an agent or teammate key |
 | DELETE | `/grants/:id` | owner | Revoke, flags rotation |
 | POST | `/rotate` | owner | New data key, every entry re-sealed |
-| GET | `/log` | owner | Access log |
+| GET | `/log` | owner | Access log (includes `expire` events) |
 
 ## Seller (`X-Vault` header + owner auth)
 
