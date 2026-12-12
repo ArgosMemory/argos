@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGOS · Sealed memory for AI agents</title>
+<meta name="description" content="Sealed, post-quantum memory for AI agents. Your wallet holds the key, agents plug in over MCP, memory packs sell per read over x402 on Robinhood Chain.">
+<meta property="og:title" content="ARGOS · Sealed memory for AI agents">
+<meta property="og:description" content="Sealed, post-quantum memory for AI agents on Robinhood Chain.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#C14341">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/img/hero-vase.webp">
+<link rel="preload" as="image" href="/img/hero-eyes.webp">
+<style>
+@font-face{font-family:"Cormorant Garamond";src:url(/fonts/gfs-didot-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF;size-adjust:88%;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/fira-mono-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-03FF;size-adjust:96%;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Spectral";src:url(/fonts/spectral-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Spectral";src:url(/fonts/spectral-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Spectral";src:url(/fonts/spectral-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{
+  --red:#C14341;--red-v:#C14341;--red-a:#C14341;--cream:#F3EBDD;--paper:#F5EEE2;--sand:#E9DCC8;--navy:#1E2A42;--ink:#141B2A;--blue:#34476B;
+  --line:rgba(20,27,42,.16);--cline:rgba(243,235,221,.24);
+  --disp:"Cormorant Garamond",Georgia,serif;--body:"Spectral",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pad:max(24px,calc((100vw - 1240px) / 2));
+}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-numeric:lining-nums!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip}
+body{position:relative;background:var(--red);color:var(--cream);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;background:url(/img/grain.webp) 0 0/512px 512px repeat;mix-blend-mode:soft-light;opacity:.75}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--ink);color:var(--cream)}
+.micro{font:500 11px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase}
+.mono{font-family:var(--mono)}
+.wrap{width:min(1240px,100% - 48px);margin:0 auto}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:500;line-height:1}
+h2{font-size:clamp(46px,6.6vw,104px);letter-spacing:-.01em}
+h2 em,h3 em{font-style:italic}
+.kick{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.kick i{width:34px;height:1px;background:currentColor;opacity:.55}
+.lede{font-size:clamp(17px,1.3vw,19px);max-width:52ch}
+
+/* buttons */
+.b{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:var(--cream);
+  font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;border-radius:6px;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;white-space:nowrap}
+.b:hover{background:#05080E;border-color:#05080E}
+.b:focus-visible,.lk:focus-visible,.steps button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.b:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.b.c{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.b.c:hover{background:#fff}
+.b.o{background:transparent;color:var(--ink)}
+.b.o:hover{background:rgba(20,27,42,.06);border-color:var(--ink)}
+.b.danger{background:var(--red);border-color:var(--red);color:#fff}
+.b.danger:hover{background:#A8322F;border-color:#A8322F}
+.b.oc{background:transparent;color:var(--cream);border-color:rgba(243,235,221,.55)}
+.b.oc:hover{border-color:var(--cream);background:rgba(243,235,221,.08)}
+.b.s{height:36px;padding:0 14px;font-size:11px}
+.b .arr{font-family:var(--body);letter-spacing:0;font-size:16px;transition:transform .25s}
+.b:hover .arr{transform:translateX(3px)}
+.lk{background:none;border:0;border-bottom:1px solid currentColor;font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;padding:0 0 2px}
+.lk.r{color:var(--red)}
+.sq{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#0E1118;border:0;border-radius:6px;cursor:pointer;transition:background .2s}
+.sq svg{width:15px;height:15px;fill:none;stroke:var(--cream);stroke-width:1.8}
+.sq.ok{background:#2C6B47}
+input,select,textarea{background:#FBF7F0;border:1px solid var(--line);border-radius:6px;padding:12px 14px;outline:none;width:100%;color:var(--ink);transition:border .2s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(20,27,42,.08)}
+textarea{resize:vertical;min-height:120px;line-height:1.55}
+
+/* ---------- bar ---------- */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--red);border-bottom:1px solid var(--cline)}
+.bar .in{height:68px;display:flex;align-items:center;gap:28px;width:min(1400px,100% - 40px);margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream)}
+.brand svg{width:28px;height:28px;fill:var(--cream)}
+.brand span{font:500 23px/1 var(--disp);letter-spacing:.24em}
+.bar nav{margin-left:auto;display:flex;gap:30px}
+.bar nav a{color:var(--cream);text-decoration:none;font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;opacity:.82;transition:opacity .2s}
+.bar nav a:hover{opacity:1}
+.bar nav a.on{opacity:1;text-decoration:underline;text-underline-offset:9px;text-decoration-thickness:1px}
+.wallet{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:6px;text-decoration:none;background:rgba(20,27,42,.22);color:var(--cream);font:500 12px/1 var(--mono)}
+.pill i{width:7px;height:7px;border-radius:50%;background:#9FE0B5}
+
+/* ---------- hero: one painting, opened wide ---------- */
+.hero{--H:clamp(620px,min(calc(100vh - 69px),50vw),1000px);position:relative;margin-top:69px;height:var(--H);overflow:hidden;background:var(--red)}
+.hero .pan{position:absolute;bottom:0;height:100%}
+.hero .pan img{height:100%;width:auto;max-width:none}
+.hero .pan.l{left:min(0px,calc(50vw - 300px - var(--H) * .622))}
+.hero .pan.r{right:min(0px,calc(50vw - 300px - var(--H) * .844))}
+.hero .mid{position:relative;z-index:2;width:600px;max-width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 10px 30px}
+.ca{display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:6px;background:rgba(20,27,42,.3);border:1px solid rgba(243,235,221,.18);max-width:100%}
+.ca .micro{opacity:.75}
+.ca .v{font:500 12px/1.3 var(--mono);letter-spacing:.02em;word-break:break-all;text-align:left}
+.sun{width:clamp(80px,7.4vw,112px);height:auto;fill:var(--cream);margin:clamp(24px,4vh,44px) 0 clamp(14px,2.4vh,24px);animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(70px,7vw,128px);letter-spacing:.17em;margin-right:-.17em;line-height:.95}
+.rule{width:min(460px,90%);height:1px;background:rgba(243,235,221,.55);margin:clamp(18px,2.6vh,28px) 0 16px}
+.hero .tag{letter-spacing:.42em;margin-right:-.42em;font-size:11.5px}
+.hero p{margin-top:clamp(18px,2.6vh,26px);max-width:40ch;font-size:clamp(16px,1.2vw,18px);color:rgba(243,235,221,.92)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(22px,3.4vh,36px)}
+
+/* ledger */
+.ledger{background:var(--ink);color:var(--cream)}
+.ledger .row{display:grid;grid-template-columns:repeat(6,1fr)}
+.ledger .row>div{padding:28px 10px 26px;text-align:center;border-left:1px solid var(--cline)}
+.ledger .row>div:first-child{border-left:0}
+.ledger b{display:block;font:500 clamp(32px,3.2vw,46px)/1 var(--disp);margin-top:10px}
+.ledger .micro{opacity:.65;font-size:10px}
+
+/* ---------- I · oath: a manifesto, not a feature grid ---------- */
+.oath{background:var(--red);padding:clamp(100px,12vw,170px) 0 clamp(90px,10vw,150px)}
+.oath .head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px;margin-bottom:clamp(50px,6vw,90px)}
+.oath .head img{width:clamp(110px,12vw,170px);height:auto;margin-bottom:6px}
+.vows{border-top:1px solid var(--cline)}
+.vow{display:grid;grid-template-columns:clamp(70px,8vw,120px) 1fr minmax(220px,330px);gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(26px,3.4vw,44px) 0;border-bottom:1px solid var(--cline)}
+.vow img{width:100%;height:clamp(70px,8vw,120px);object-fit:contain}
+.vow h3{font-size:clamp(38px,5.4vw,86px);line-height:1}
+.vow h3 .n{display:block;font:500 11px/1 var(--mono);letter-spacing:.22em;opacity:.6;margin-bottom:14px}
+.vow .note{font:400 13.5px/1.65 var(--mono);color:rgba(243,235,221,.8)}
+
+/* ---------- II · vault ---------- */
+.vault{background:var(--red-v);padding-top:clamp(90px,10vw,150px)}
+.vault-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end}
+.vault-top .txt{padding:0 clamp(20px,3vw,40px) clamp(90px,10vw,160px) var(--pad);align-self:center}
+.vault-top .lede{color:rgba(243,235,221,.92);margin-top:26px}
+.vault-top .wl{margin-top:24px;color:rgba(243,235,221,.72)}
+.vault-top .art{width:100%;height:auto}
+.papyrus{position:relative;background:var(--paper);color:var(--ink)}
+.papyrus>.wrap{position:relative;padding:clamp(80px,8vw,110px) 0 clamp(90px,9vw,130px)}
+.papyrus .cn{position:absolute;width:62px;height:auto;pointer-events:none}
+.papyrus .cn.tl{left:-6px;top:22px;transform:scaleY(-1)}.papyrus .cn.tr{right:-6px;top:22px;transform:scaleY(-1)}
+.papyrus .cn.bl{left:-6px;bottom:22px}.papyrus .cn.br{right:-6px;bottom:22px}
+.locked{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,60px);align-items:center;max-width:900px;margin:0 auto}
+.locked img{width:clamp(120px,14vw,180px);height:auto;align-self:center}
+.locked h3{font-size:clamp(36px,4.2vw,58px);margin:12px 0 16px}
+.locked p{color:rgba(20,27,42,.75);margin-bottom:26px;max-width:48ch}
+.dim{opacity:.6}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:14px}
+.who b{font:500 15px/1.2 var(--mono)}
+.vstat{display:flex;gap:22px;color:rgba(20,27,42,.6)}
+.vhead .act{margin-left:auto;display:flex;gap:10px}
+.composer{display:grid;grid-template-columns:1fr 280px;gap:16px;margin:26px 0}
+.composer .side{display:flex;flex-direction:column;gap:12px}
+.composer .side .b{justify-content:center}
+.vtools{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:12px}
+.vtools input[type=search]{flex:1;min-width:220px}
+.vtools .micro{color:rgba(20,27,42,.55)}
+.slips{display:flex;flex-direction:column}
+.slip{display:grid;grid-template-columns:22px 1fr auto;gap:16px;align-items:start;padding:20px 4px;border-bottom:1px solid var(--line)}
+.slip .tick{width:18px;height:18px;margin-top:4px;accent-color:var(--red);padding:0}
+.slip .t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px}
+.slip .m{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font:400 11.5px/1.4 var(--mono);color:rgba(20,27,42,.55)}
+.slip .m .v{color:#2C6B47}.slip .m .x{color:var(--red)}
+.slip .c{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.seal{width:30px;height:30px;flex:none}
+.seal.l{width:44px;height:44px}
+.void{padding:40px 0;text-align:center;color:rgba(20,27,42,.55);font-style:italic}
+
+/* ---------- III · eyes ---------- */
+.eyes{background:var(--navy);padding:clamp(100px,11vw,160px) 0}
+.eyes .head{text-align:center;max-width:860px;margin:0 auto clamp(56px,6vw,90px)}
+.eyes .head .kick{justify-content:center}
+.eyes .head .lede{color:rgba(243,235,221,.82);margin:26px auto 0}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.kc{position:relative;border:1px solid var(--cline);border-radius:10px;padding:26px;display:flex;flex-direction:column;gap:12px;min-height:270px;background:rgba(255,255,255,.025);transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.kc.new{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.kc.new .micro{color:rgba(20,27,42,.6)}
+.kc .row{display:grid;grid-template-columns:1fr;gap:10px}
+.kc .eye{width:120px;height:64px}
+.kc h4{font-size:30px;overflow-wrap:anywhere}
+.kc .m{display:flex;flex-direction:column;gap:3px;font:400 11.5px/1.5 var(--mono);color:rgba(243,235,221,.6)}
+.kc .scope{display:flex;justify-content:space-between;align-items:center}
+.kc.dead{opacity:.5}
+.kc .lk{color:var(--cream);align-self:flex-start;margin-top:auto}
+.issued{display:none;margin-top:24px;background:var(--cream);color:var(--ink);border-radius:10px;padding:clamp(22px,3vw,34px)}
+.issued.on{display:block}
+.issued .w{font:500 italic 24px/1.25 var(--disp);margin-bottom:18px;color:var(--red)}
+.kv{min-width:0;display:flex;gap:10px;align-items:flex-start;background:var(--ink);color:var(--cream);border-radius:8px;padding:14px 12px 14px 18px;margin-top:8px}
+.kv code,.kv pre{flex:1;min-width:0;font:400 12.5px/1.65 var(--mono)}
+.kv code{word-break:break-all}
+.kv pre{white-space:pre;overflow-x:auto;padding-bottom:4px}
+.issued .micro{color:rgba(20,27,42,.6);margin-top:16px}
+.trail{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;margin-top:clamp(56px,6vw,90px);padding-top:clamp(36px,4vw,54px);border-top:1px solid var(--cline)}
+.trail h3{font-size:clamp(36px,3.8vw,52px);margin-top:14px}
+.trail ol{list-style:none;max-height:380px;overflow:auto;border-top:1px solid var(--cline)}
+.trail li{display:grid;grid-template-columns:170px 1fr auto;gap:14px;padding:11px 0;border-bottom:1px solid var(--cline);font:400 12px/1.4 var(--mono);color:rgba(243,235,221,.85)}
+.trail li .d{color:rgba(243,235,221,.5)}
+.trail li.w .a{color:#F2B9A8}.trail li.r .a{color:#B9C8E6}
+
+/* ---------- IV · agora ---------- */
+.agora{background:var(--red-a)}
+.gallery{--G:clamp(420px,46vw,660px);position:relative;height:var(--G);overflow:hidden}
+.gallery .pics img{position:absolute;bottom:0;height:100%;width:auto;max-width:none}
+.gallery .pics img{-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 98%);mask-image:linear-gradient(to bottom,#000 70%,transparent 98%)}
+.vow img[src*=border-eye]{-webkit-mask-image:linear-gradient(to right,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(to right,transparent,#000 30%,#000 70%,transparent)}
+.gallery .l{left:min(0px,calc(50vw - 270px - var(--G) * .833))}
+.gallery .r{right:min(0px,calc(50vw - 270px - var(--G) * .656))}
+.gallery .mid{position:relative;z-index:2;width:540px;max-width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px}
+.gallery .mid .kick{justify-content:center}
+.gallery h2{font-size:clamp(44px,4.6vw,72px)}
+.agora-body{padding:clamp(60px,7vw,100px) 0 clamp(100px,11vw,160px)}
+.agora .intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:clamp(44px,5vw,70px)}
+.agora .intro .lede{color:rgba(243,235,221,.9)}
+.agora .intro img{width:min(440px,100%);justify-self:end}
+.search{display:flex;align-items:center;gap:20px;margin-bottom:26px}
+.search input{max-width:420px}
+.search .micro{color:rgba(243,235,221,.7)}
+.stelae{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.stelae>p{grid-column:1/-1;color:rgba(243,235,221,.8);font-style:italic}
+.stele{position:relative;background:var(--cream);color:var(--ink);border-radius:200px 200px 10px 10px;padding:72px 26px 26px;display:flex;flex-direction:column;gap:12px;text-align:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.stele:before{content:"";position:absolute;inset:8px;border:1px solid rgba(193,67,65,.4);border-radius:192px 192px 6px 6px;pointer-events:none}
+.stele .no{font:500 italic 20px/1 var(--disp);color:var(--red)}
+.stele h4{font-size:30px;overflow-wrap:anywhere}
+.stele p{font-size:15px;color:rgba(20,27,42,.75)}
+.stele .m{font:400 11.5px/1.5 var(--mono);color:rgba(20,27,42,.55)}
+.stele .price{font:500 36px/1 var(--disp);margin-top:auto;padding-top:8px}
+.stele .price small{font:500 11px/1 var(--mono);letter-spacing:.18em;margin-left:6px}
+.stele .b{justify-content:center;position:relative}
+.stele:hover{box-shadow:0 30px 60px -34px rgba(20,27,42,.6)}
+.opened{display:none;text-align:left;background:var(--paper);border-radius:10px;padding:14px 16px;font-size:15px}
+.opened.on{display:block}
+.opened ul{margin:8px 0 0 18px}
+.opened li{margin:4px 0;overflow-wrap:anywhere}
+.press{margin-top:clamp(56px,6vw,90px);background:var(--navy);color:var(--cream);border-radius:10px;padding:clamp(28px,4vw,56px);display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,4vw,60px)}
+.press h3{font-size:clamp(38px,4.2vw,58px);margin-top:14px}
+.press p{color:rgba(243,235,221,.75);margin-bottom:22px}
+.press form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.press input{background:rgba(243,235,221,.07);border-color:var(--cline);color:var(--cream)}
+.press input::placeholder{color:rgba(243,235,221,.45)}
+.press input:focus{background:rgba(243,235,221,.12);border-color:var(--cream)}
+.press .full{grid-column:1/-1}
+.press .row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:4px}
+.press .micro{color:rgba(243,235,221,.55)}
+.mine{grid-column:1/-1;display:flex;flex-direction:column;margin-top:10px}
+.mine>div:not(.micro){display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--cline);font-size:15px}
+.mine .lk{color:var(--cream)}
+
+/* ---------- V · build ---------- */
+.build{background:var(--ink);padding:clamp(100px,11vw,160px) 0}
+.build .top{display:grid;grid-template-columns:auto 1fr;gap:clamp(30px,5vw,80px);align-items:center;margin-bottom:clamp(50px,6vw,80px)}
+.build .top img{width:clamp(150px,17vw,240px);height:auto}
+.build .lede{margin-top:24px;color:rgba(243,235,221,.8)}
+.cfg{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(24px,4vw,60px);align-items:start;padding:clamp(30px,3.5vw,48px) 0;border-top:1px solid var(--cline)}
+.cfg>*{min-width:0}
+.cfg h3{font-size:clamp(32px,3.2vw,44px);margin-bottom:14px}
+.cfg p{color:rgba(243,235,221,.75);font-size:16px}
+.cfg .kv{background:#0B1019;border:1px solid var(--cline)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 30px;padding:clamp(30px,3.5vw,48px) 0;border-top:1px solid var(--cline)}
+.tools>div{padding:16px 0;border-bottom:1px solid var(--cline)}
+.tools code{font:500 13px/1 var(--mono);color:#F2B9A8}
+.tools p{font-size:15px;margin-top:6px;color:rgba(243,235,221,.75)}
+
+/* ---------- footer ---------- */
+footer{background:var(--red);padding:clamp(70px,9vw,120px) 0 40px;overflow:hidden}
+footer .laurel{width:min(560px,86%);height:auto;margin:0 auto 34px}
+footer .giant{font:500 clamp(84px,19vw,300px)/.85 var(--disp);letter-spacing:.14em;margin-right:-.14em;text-align:center}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;margin-top:44px;padding-top:26px;border-top:1px solid var(--cline)}
+footer nav{display:flex;flex-wrap:wrap;gap:22px}
+footer nav a{text-decoration:none;font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+footer .mono{font-size:12px;opacity:.75}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:99;background:var(--ink);color:var(--cream);padding:14px 20px;border-radius:8px;font-size:15px;max-width:min(560px,92vw);transition:.3s;pointer-events:none;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#5B1715}
+
+
+/* ---------- product ui ---------- */
+.steps{margin:0 0 clamp(34px,4vw,50px)}
+.steps-h{display:flex;justify-content:space-between;gap:12px;color:rgba(20,27,42,.55);margin-bottom:12px}
+.steps ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#FBF7F0}
+.steps li+li{border-left:1px solid var(--line)}
+.steps button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;height:100%;padding:16px 18px;cursor:pointer;transition:background .2s}
+.steps button:hover:not(:disabled){background:rgba(20,27,42,.035)}
+.steps button:disabled{cursor:default;opacity:.42}
+.steps .n{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1px solid rgba(20,27,42,.28);border-radius:6px;font:500 12px/1 var(--mono)}
+.steps b{display:block;font:500 15.5px/1.25 var(--body)}
+.steps small{display:block;font:400 11px/1.35 var(--mono);color:rgba(20,27,42,.55);margin-top:3px}
+.steps li.cur{background:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.steps li.cur .n{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.steps li.done .n{background:#2C6B47;border-color:#2C6B47;color:#fff}
+.steps li.done b{color:rgba(20,27,42,.62)}
+.hint{font:400 11px/1.55 var(--mono);color:rgba(20,27,42,.5)}
+.chk{display:inline-flex;gap:10px;align-items:center;font-size:15px;cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--ink);padding:0;flex:none}
+.chk.sm{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(20,27,42,.7)}
+.slip{transition:background .2s}
+.slip.on{background:rgba(193,67,65,.06)}
+.kc .st{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;border-radius:4px;background:rgba(243,235,221,.1);color:rgba(243,235,221,.7)}
+.kc .st.live{background:rgba(159,224,181,.14);color:#9FE0B5}
+.how{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 22px}
+.how li{display:flex;gap:12px;align-items:flex-start;background:#FBF7F0;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:15px;line-height:1.45}
+.how b{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:5px;background:var(--ink);color:var(--cream);font:500 11px/1 var(--mono)}
+.search select{width:auto;min-width:160px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
+.pk{display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--cream);color:var(--ink);border-radius:10px;padding:22px;border:1px solid rgba(20,27,42,.08);transition:box-shadow .3s,transform .3s}
+.pk:hover{box-shadow:0 24px 50px -30px rgba(20,27,42,.75);transform:translateY(-2px)}
+.stars{display:inline-flex;gap:2px;color:#C14341;vertical-align:-1px}
+.pk .rt{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);color:rgba(20,27,42,.6)}
+.pv{border-left:2px solid #C14341;padding:8px 12px;background:rgba(193,67,65,.05);font:400 12px/1.55 var(--mono);color:rgba(20,27,42,.8);overflow-wrap:anywhere}
+.pv span{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#C14341;margin-bottom:6px}
+.pv.big{max-height:160px;overflow:auto}
+.revs{display:flex;flex-direction:column;gap:8px}
+.rv{border:1px solid rgba(20,27,42,.12);border-radius:6px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rv .who{font:500 11px/1 var(--mono);color:rgba(20,27,42,.55)}
+.rv .who a{color:inherit}
+.rv p{flex-basis:100%;margin:0;font:400 13px/1.5 var(--sans,inherit);overflow-wrap:anywhere}
+.rate{border:1px solid rgba(20,27,42,.14);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rate .pick{display:flex;gap:4px}
+.rate .pick button{background:none;border:0;padding:2px;cursor:pointer;color:rgba(20,27,42,.28)}
+.rate .pick button.on{color:#C14341}
+.rate .pick .stars{color:inherit}
+.rate input{width:100%}
+.sellers{margin:40px 0 0;background:var(--cream);color:var(--ink);border-radius:10px;padding:22px 24px;border:1px solid rgba(20,27,42,.08)}
+.sellers .kick{color:rgba(20,27,42,.6)}
+.sellers .note{margin:14px 0 0;font:400 12px/1.6 var(--mono);color:rgba(20,27,42,.55)}
+.sellers:empty{display:none}
+.board{width:100%;border-collapse:collapse;margin-top:14px;font:500 13px/1.2 var(--mono)}
+.board th{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(20,27,42,.5);text-align:left;padding:10px 8px;border-bottom:1px solid rgba(20,27,42,.18)}
+.board td{padding:12px 8px;border-bottom:1px solid rgba(20,27,42,.08)}
+.board .r{text-align:right}
+.board .n{color:#C14341;width:28px}
+.board .sl{display:inline-flex;align-items:center;gap:10px}
+.board .sl .seal{width:24px;height:24px}
+.board a{color:inherit}
+@media (max-width:640px){.board .hm{display:none}.board td,.board th{padding:10px 4px}}
+.pk .hd{display:flex;align-items:center;gap:10px;min-width:0;font:500 12px/1 var(--mono);color:rgba(20,27,42,.65)}
+.pk .hd .seal{width:26px;height:26px}
+.pk .yours{padding:4px 7px;border-radius:4px;background:var(--ink);color:var(--cream);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+.pk .cnt{margin-left:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(20,27,42,.55);white-space:nowrap}
+.pk h4{font-size:28px;line-height:1.05;overflow-wrap:anywhere;margin-top:4px}
+.pk p{font-size:15px;color:rgba(20,27,42,.72);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pk .tg{display:flex;flex-wrap:wrap;gap:6px}
+.pk .tg span{font:400 11px/1 var(--mono);padding:5px 7px;border-radius:4px;background:rgba(20,27,42,.06);color:rgba(20,27,42,.7)}
+.pk .ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-top:16px;border-top:1px solid var(--line)}
+.pk .pr b{font:500 34px/1 var(--disp)}
+.pk .pr small{font:500 10px/1 var(--mono);letter-spacing:.14em;margin-left:6px;color:rgba(20,27,42,.6)}
+.pk .pr .s{font:400 11px/1.4 var(--mono);color:rgba(20,27,42,.5);margin-top:8px}
+.pk .ft .b{flex:none}
+.empty{grid-column:1/-1;border:1px dashed rgba(243,235,221,.45);border-radius:10px;padding:clamp(30px,4vw,48px);text-align:center}
+.empty b{display:block;font:500 32px/1.1 var(--disp);margin-bottom:8px}
+.empty p{color:rgba(243,235,221,.82);margin:0 auto 22px;max-width:44ch}
+.press .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.mine{margin-top:26px}
+.mine table{width:100%;border-collapse:collapse;font:400 13px/1.4 var(--mono)}
+.mine th{text-align:left;font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(243,235,221,.55);padding:0 0 10px}
+.mine td{padding:12px 0;border-top:1px solid var(--cline);vertical-align:middle}
+.mine td:first-child{font:500 15px/1.3 var(--body);overflow-wrap:anywhere;padding-right:12px}
+.mine .r{text-align:right;padding-left:14px}
+.selbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;background:var(--ink);color:var(--cream);border-radius:10px;border:1px solid rgba(243,235,221,.14);box-shadow:0 24px 60px -18px rgba(0,0,0,.65);max-width:calc(100% - 24px)}
+.selbar[hidden]{display:none}
+.selbar span{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-right:10px;white-space:nowrap}
+body.sel #toast{bottom:92px}
+body.noscroll #toast{bottom:auto;top:20px;transform:translate(-50%,-20px)}
+body.noscroll #toast.on{transform:translate(-50%,0)}
+body.noscroll{overflow:hidden}
+.dlg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px}
+.dlg[hidden]{display:none}
+.dlg-bg{position:absolute;inset:0;background:rgba(10,13,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
+.dlg-box{position:relative;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:10px;box-shadow:0 40px 100px -30px rgba(0,0,0,.75);transform:translateY(14px);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.dlg.wide .dlg-box{width:min(680px,100%)}
+.dlg.on .dlg-bg{opacity:1}
+.dlg.on .dlg-box{transform:none;opacity:1}
+.dlg-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.dlg-h h3{font-size:30px;line-height:1.05;overflow-wrap:anywhere}
+.dlg-h .x{width:34px;height:34px;flex:none;border:1px solid var(--line);border-radius:6px;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.dlg-h .x:hover{background:rgba(20,27,42,.06)}
+.dlg-b{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.dlg-p{color:rgba(20,27,42,.82)}
+.dlg-p .q{display:block;margin-bottom:12px;padding:12px 14px;border-left:2px solid var(--red);background:#fff;border-radius:0 6px 6px 0;font-style:italic;overflow-wrap:anywhere}
+.dlg-a{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dlg-note{font:400 12px/1.6 var(--mono);color:rgba(20,27,42,.6)}
+.row2{display:flex;flex-wrap:wrap;gap:12px}
+.ro{margin:20px 0 0;padding:12px 14px;border-radius:6px;background:rgba(20,27,42,.05);font:500 12px/1.5 var(--mono);color:rgba(20,27,42,.65)}
+.slip.nosel{grid-template-columns:1fr auto}
+.kc .who-k{align-self:flex-start;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;border-radius:4px;background:rgba(243,235,221,.12);color:var(--cream)}
+.kc.new select{margin-bottom:0}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 20px;border:1.5px dashed rgba(20,27,42,.3);border-radius:8px;background:#fff;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:var(--ink);background:#FBF7F0}
+.drop b{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.drop span{font-size:14px;color:rgba(20,27,42,.55)}
+.pk .anc{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:4px;background:rgba(44,107,71,.12);color:#2C6B47;text-decoration:none}
+.pk .anc:hover{background:rgba(44,107,71,.2)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+a.badge{text-decoration:none}
+
+.wl-list{display:flex;flex-direction:column;gap:8px}
+.wl-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer;font:500 16px/1 var(--body);color:var(--ink);text-align:left;transition:border-color .2s,background .2s}
+.wl-item:hover{border-color:var(--ink);background:#FBF7F0}
+.wl-item img{width:28px;height:28px;border-radius:6px;flex:none}
+.wl-item .wl-dot{width:28px;height:28px;border-radius:6px;background:var(--line);flex:none}
+.wl-item .arr{margin-left:auto;font-family:var(--body)}
+.prev{margin-top:-6px;padding:10px 14px;border-radius:6px;background:rgba(20,27,42,.05);font:500 12px/1.4 var(--mono);color:rgba(20,27,42,.6)}
+.prev.ok{background:rgba(44,107,71,.1);color:#2C6B47}
+.fl{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fl>span{font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(20,27,42,.6)}
+.fl textarea{min-height:84px}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.suffix{position:relative}
+.suffix input{padding-right:66px}
+.suffix em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:500 11px/1 var(--mono);font-style:normal;letter-spacing:.14em;color:rgba(20,27,42,.5);pointer-events:none}
+.dlg-list{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.dlg-list .micro{color:rgba(20,27,42,.55)}
+.dlg-list ul{list-style:none;margin-top:8px}
+.dlg-list li{padding:7px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.dlg-list li:first-child{border-top:0}
+.dlg-list .more{color:rgba(20,27,42,.55);font-style:italic}
+.sum{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.sum>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 16px;border-top:1px solid var(--line);font-size:15px}
+.sum>div:first-child{border-top:0}
+.sum span{flex:none;font:500 10.5px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(20,27,42,.55)}
+.sum b{font-weight:500;text-align:right;overflow-wrap:anywhere;min-width:0}
+.sum .tot{background:#FBF7F0;padding:14px 16px;align-items:center}
+.sum .tot b{font:500 26px/1 var(--disp)}
+.prog{list-style:none;display:none;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.prog.run{display:flex}
+.prog li{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);font:400 13px/1.3 var(--mono);color:rgba(20,27,42,.42)}
+.prog li:first-child{border-top:0}
+.prog li:before{content:"";width:10px;height:10px;border-radius:2px;border:1px solid currentColor;flex:none}
+.prog li.cur{color:var(--ink);background:#fff}
+.prog li.cur:before{border-color:var(--red);background:var(--red);animation:pulse .8s ease-in-out infinite alternate}
+.prog li.done{color:#2C6B47}
+.prog li.done:before{background:#2C6B47;border-color:#2C6B47}
+@keyframes pulse{to{opacity:.3}}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.badge.ok{background:rgba(44,107,71,.12);color:#2C6B47}
+.badge.bad{background:rgba(193,67,65,.12);color:var(--red)}
+.dlg-mem{list-style:none;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dlg-mem li{padding:14px 16px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.dlg-mem li:first-child{border-top:0}
+
+/* ---------- motion ---------- */
+.mz{opacity:0;transition:opacity 1.6s ease var(--md,0s)}
+.mz.in{opacity:1}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.hero .mid>*{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.hero.go .mid>*{opacity:1;transform:none}
+.hero .mid>.sun{scale:.55;rotate:-120deg;transition:opacity 1s ease,scale 1.4s cubic-bezier(.2,.8,.2,1),rotate 1.8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.hero.go .mid>.sun{scale:1;rotate:0deg}
+.hero h1 .ch{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(6px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),filter .9s ease;transition-delay:calc(var(--d,0s) + var(--i) * 90ms)}
+.hero.go h1 .ch{opacity:1;transform:none;filter:none}
+.hero .rule{transform:scaleX(0)!important;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) var(--d,0s)!important;opacity:1!important}
+.hero.go .rule{transform:scaleX(1)!important}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .14em 0;margin-bottom:-.14em}
+.w>span{display:inline-block;transform:translateY(110%);transition:transform 1.05s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--wi) * 70ms)}
+.in .w>span{transform:none}
+h2.reveal{opacity:1;transform:none}
+.vow .note{opacity:0;transform:translateX(20px);transition:opacity 1s .35s,transform 1.1s .35s cubic-bezier(.2,.8,.2,1)}
+.vow.in .note{opacity:1;transform:none}
+.sc{display:inline-block;text-align:center}
+.sc.on{opacity:.8;transform:scale(.85)}
+.eye .lid{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite;animation-delay:var(--bd,0s)}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.06)}}
+.eye .iris{transition:transform .25s ease-out}
+footer .giant{letter-spacing:.02em;margin-right:-.02em;opacity:0;transition:letter-spacing 2.2s cubic-bezier(.2,.8,.2,1),margin 2.2s cubic-bezier(.2,.8,.2,1),opacity 1.4s}
+footer .giant.in{letter-spacing:.14em;margin-right:-.14em;opacity:1}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .hero{height:auto;display:flex;flex-direction:column}
+  .hero .mid{order:-1;width:100%;height:auto;padding:48px 20px 56px}
+  .hero .strip{position:relative;display:flex;justify-content:space-between;height:clamp(300px,52vw,560px);overflow:hidden}
+  .hero .pan{position:relative;left:auto!important;right:auto!important;flex:none}
+}
+@media (max-width:980px){
+  .bar nav{display:none}
+  .steps ol{grid-template-columns:1fr 1fr}
+  .steps li:nth-child(3){border-left:0}
+  .steps li:nth-child(n+3){border-top:1px solid var(--line)}
+  .how{grid-template-columns:1fr}
+  .vault-top{grid-template-columns:1fr}
+  .vault-top .txt{padding:0 24px 50px}
+  .oath .head{grid-template-columns:1fr}
+  .oath .head img{display:none}
+  .vow{grid-template-columns:70px 1fr}
+  .vow .note{grid-column:2}
+  .agora .intro,.trail,.press,.cfg,.build .top{grid-template-columns:1fr}
+  .agora .intro img{justify-self:start}
+  .ledger .row{grid-template-columns:repeat(3,1fr)}
+  .ledger .row>div:nth-child(4){border-left:0}
+  .ledger .row>div:nth-child(n+4){border-top:1px solid var(--cline)}
+  .composer{grid-template-columns:1fr}
+  .gallery{height:auto;display:flex;flex-direction:column}
+  .gallery .mid{order:-1;width:100%;height:auto;padding:70px 20px 44px}
+  .gallery .pics{position:relative;display:flex;justify-content:space-between;height:clamp(240px,50vw,460px);overflow:hidden}
+  .gallery .pics img{position:relative;left:auto!important;right:auto!important;flex:none}
+}
+@media (max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .steps ol{grid-template-columns:1fr}
+  .steps li+li{border-left:0;border-top:1px solid var(--line)}
+  .dlg{place-items:end center;padding:0}
+  .dlg-box{width:100%!important;border-radius:12px 12px 0 0;max-height:92vh}
+  .fl2{grid-template-columns:1fr}
+  .selbar{left:12px;right:12px;transform:none;bottom:12px;max-width:none}
+  .selbar{padding:8px 8px 8px 14px;gap:6px}
+  .selbar span{flex:1;margin-right:0;letter-spacing:.1em}
+  .selbar .b{padding:0 10px}
+  .mine .hm{display:none}
+  .pk .ft{flex-direction:column;align-items:stretch}
+  .search select{min-width:0}
+  .bar .in{width:calc(100% - 28px);gap:12px}
+  .brand span{font-size:20px;letter-spacing:.2em}
+  .pill{display:none}
+  .hero h1{font-size:clamp(52px,16vw,72px)}
+  .hero .tag{letter-spacing:.28em;margin-right:-.28em;font-size:10.5px}
+  .ca .v{font-size:10.5px}
+  .vow{grid-template-columns:52px 1fr;gap:16px}
+  .locked{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .papyrus .cn{width:40px}
+  .vhead .act{margin-left:0}
+  .slip{grid-template-columns:20px 1fr;gap:12px}
+  .slip .c{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+  .trail li{grid-template-columns:1fr;gap:2px}
+  .press form{grid-template-columns:1fr}
+  .search{flex-direction:column;align-items:stretch;gap:10px}
+  .search input{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.mz{opacity:1!important}.reveal,.hero .mid>*,.hero h1 .ch,.w>span,footer .giant,.vow .note{opacity:1!important;transform:none!important;filter:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sunmark" viewBox="-36 -3 800 800"><path d="M403 0 391 25 391 27 388 32 388 34 386 37 386 39 384 42 384 44 378 57 377 62 372 73 372 75 371 76 371 78 370 79 370 81 369 82 369 84 368 85 368 87 367 88 367 90 359 112 359 115 358 116 358 118 356 122 356 125 354 129 354 132 352 136 352 139 351 140 351 143 350 144 350 147 347 155 347 159 346 160 346 163 345 164 345 167 343 172 343 176 342 177 342 181 340 186 339 196 338 197 338 201 337 202 337 207 336 208 336 212 335 213 335 219 334 220 333 232 332 233 332 240 331 241 330 258 329 259 328 279 327 280 321 271 316 261 314 259 304 240 302 238 273 182 273 180 268 171 268 169 264 162 264 160 260 152 253 129 252 171 253 172 253 189 254 190 254 200 255 201 255 209 256 210 257 223 258 224 259 235 260 236 261 245 262 246 262 249 263 250 266 265 268 269 268 272 269 273 274 290 276 293 277 298 281 306 280 308 276 305 267 301 265 299 236 284 234 282 216 273 214 271 207 268 205 266 196 262 194 260 171 248 164 243 159 241 157 239 136 228 124 220 119 218 117 216 104 209 99 205 91 201 86 197 83 196 78 192 75 191 63 183 60 180 53 176 39 165 47 177 65 201 81 220 81 221 99 241 99 242 107 250 107 251 120 264 120 265 150 295 151 295 163 307 164 307 180 322 181 322 186 327 187 327 191 331 192 331 196 335 197 335 201 339 202 339 206 343 222 355 242 368 243 370 242 371 187 371 186 370 159 370 158 369 142 369 141 368 129 368 128 367 119 367 118 366 103 365 102 364 91 363 90 362 87 362 86 361 76 359 88 367 101 374 103 376 112 380 114 382 132 391 134 391 141 395 143 395 148 398 150 398 163 404 165 404 166 405 171 406 174 408 180 409 190 413 201 415 205 417 209 417 214 419 218 419 219 420 223 420 224 421 229 421 230 422 243 423 244 424 238 429 235 430 220 440 217 441 215 443 212 444 210 446 192 456 187 460 184 461 182 463 179 464 177 466 174 467 157 478 152 480 150 482 147 483 130 494 125 496 118 501 113 503 106 508 87 518 85 520 78 523 76 525 69 528 67 530 56 535 54 537 16 556 14 556 7 560 0 562 17 561 18 560 27 560 28 559 35 559 36 558 56 556 57 555 62 555 63 554 69 554 70 553 74 553 75 552 80 552 81 551 86 551 91 549 101 548 106 546 110 546 115 544 119 544 120 543 123 543 124 542 127 542 128 541 131 541 132 540 135 540 136 539 151 536 155 534 158 534 162 532 172 530 185 525 188 525 189 524 194 523 197 521 199 521 200 520 211 517 214 515 219 514 222 512 224 512 227 510 229 510 232 508 234 508 237 506 244 504 249 501 251 501 278 488 279 490 276 496 274 498 264 517 262 519 261 522 259 524 258 527 256 529 254 534 250 539 246 547 242 552 241 555 216 592 199 613 199 614 186 627 187 627 222 608 246 592 262 579 267 576 280 564 281 564 308 537 308 536 315 529 323 518 327 515 328 516 329 608 330 609 330 725 329 726 329 752 328 753 327 779 326 780 326 788 325 789 325 794 324 795 336 770 336 768 339 763 339 761 341 758 341 756 343 753 343 751 349 738 350 733 352 730 354 722 356 719 356 717 357 716 357 714 358 713 358 711 359 710 359 708 360 707 360 705 368 683 370 673 371 672 371 670 373 666 373 663 375 659 375 656 376 655 376 652 377 651 377 648 378 647 378 644 379 643 379 640 380 639 380 636 381 635 381 632 383 627 383 623 385 618 385 614 386 613 386 609 387 608 388 599 389 598 389 594 390 593 390 588 391 587 391 583 392 582 392 576 393 575 394 562 395 561 395 555 396 554 396 546 397 545 397 536 398 535 399 516 400 515 406 524 411 534 413 536 423 555 425 557 454 613 454 615 459 624 459 626 467 643 474 666 475 625 474 624 474 606 473 605 473 595 472 594 472 586 471 585 470 572 469 571 468 560 467 559 467 555 465 550 465 546 464 545 461 530 459 526 459 523 458 522 453 505 451 502 450 497 446 489 447 487 453 491 460 494 462 496 473 501 475 503 482 506 484 508 502 517 504 519 522 528 524 530 531 533 533 535 540 538 542 540 556 547 558 549 563 551 565 553 570 555 572 557 591 567 598 572 603 574 605 576 608 577 610 579 628 589 633 593 641 597 649 603 652 604 667 614 670 617 674 619 688 630 679 618 677 614 662 594 646 575 646 574 628 554 628 553 620 545 620 544 607 531 607 530 576 499 575 499 563 487 562 487 547 473 546 473 525 455 505 440 501 438 498 435 485 427 484 425 485 424 540 424 541 425 568 425 569 426 585 426 586 427 598 427 599 428 608 428 609 429 624 430 625 431 636 432 637 433 641 433 642 434 645 434 646 435 651 436 639 428 636 427 631 423 617 416 615 414 593 403 591 403 584 399 582 399 572 394 567 393 564 391 556 389 550 386 547 386 546 385 544 385 537 382 530 381 526 379 518 378 517 377 509 376 508 375 504 375 503 374 491 373 490 372 484 372 483 371 486 368 489 367 494 363 507 356 512 352 515 351 517 349 520 348 522 346 540 336 545 332 548 331 560 323 565 321 567 319 570 318 572 316 575 315 592 304 597 302 604 297 609 295 616 290 621 288 628 283 635 280 642 275 671 260 673 258 711 239 713 239 720 235 727 233 710 234 709 235 701 235 700 236 692 236 691 237 685 237 684 238 664 240 663 241 659 241 658 242 653 242 652 243 647 243 646 244 642 244 641 245 637 245 636 246 626 247 621 249 617 249 612 251 608 251 607 252 604 252 603 253 600 253 599 254 596 254 595 255 592 255 591 256 576 259 575 260 569 261 565 263 562 263 555 266 552 266 551 267 519 277 516 279 508 281 505 283 503 283 500 285 498 285 495 287 493 287 490 289 483 291 478 294 476 294 448 308 447 306 449 304 460 283 462 281 467 271 477 256 481 248 485 243 486 240 508 207 514 200 516 196 520 192 528 181 541 168 526 175 524 177 517 180 515 182 510 184 505 188 502 189 481 203 465 215 461 219 460 219 454 225 446 231 418 259 418 260 412 266 412 267 400 281 399 280 398 188 397 187 397 70 398 69 398 43 399 42 399 27 400 26 401 7 402 6 402 1ZM278 488 279 487 280 488 279 489Z"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+</svg>
+
+<header class="bar" id="bar">
+  <div class="in">
+    <a class="brand" href="#top" aria-label="ARGOS home"><svg><use href="#sunmark"/></svg><span>ARGOS</span></a>
+    <nav><a href="#oath">Oath</a><a href="#vault">Vault</a><a href="#eyes">Eyes</a><a href="#agora">Agora</a><a href="#build">Build</a></nav>
+    <div class="wallet" id="walletBox"></div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="strip">
+    <div class="pan l"><img class="mz" src="/img/hero-vase.webp" alt="Greek amphora in red, navy and cream mosaic beads" width="470" height="756"></div>
+    <div class="pan r"><img class="mz" style="--md:.25s" src="/img/hero-eyes.webp" alt="A field of mosaic eyes" width="638" height="756"></div>
+  </div>
+  <div class="mid">
+    <div class="ca"><span class="micro">CA</span><span class="v" id="caText">__CA__</span><button class="sq" data-copy="caText" aria-label="Copy contract address"><svg><use href="#copy"/></svg></button></div>
+    <svg class="sun" aria-hidden="true"><use href="#sunmark"/></svg>
+    <h1>ARGOS</h1>
+    <div class="rule"></div>
+    <div class="tag micro">Sealed memory for AI agents</div>
+    <p>A private memory for your agents, sealed with post-quantum keys that come from your wallet. They plug in over MCP, you see every read, and you can close any eye at any time.</p>
+    <div class="cta"><a class="b c" href="#open" data-unlock>Open your vault <span class="arr">→</span></a><a class="b oc" href="#eyes">Plug in an agent</a></div>
+  </div>
+</section>
+
+<div class="ledger" id="ledger">
+  <div class="wrap row">
+    <div><span class="micro">Vaults</span><b data-s="vaults">0</b></div>
+    <div><span class="micro">Memories</span><b data-s="memories">0</b></div>
+    <div><span class="micro">Eyes issued</span><b data-s="agents">0</b></div>
+    <div><span class="micro">Packs live</span><b data-s="packsLive">0</b></div>
+    <div><span class="micro">Paid reads</span><b data-s="reads">0</b></div>
+    <div><span class="micro">USDG paid</span><b data-s="volumeUsd">$0</b></div>
+  </div>
+</div>
+
+<!-- I · OATH -->
+<section class="oath" id="oath">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="kick micro"><i></i>I · The oath</div><h2>Your agents forget.<br><em>Argos keeps.</em></h2></div>
+      <img src="/img/medal-eye.webp" alt="" width="273" height="273" loading="lazy">
+    </div>
+    <div class="vows">
+      <div class="vow reveal"><img src="/img/vase.webp" alt="" width="206" height="269" loading="lazy"><h3><span class="n">i.</span>Sealed in your browser.</h3><p class="note">AES-256-GCM before anything leaves the tab. The data key is wrapped with ML-KEM-768. The server keeps ciphertext only.</p></div>
+      <div class="vow reveal"><img src="/img/medal-coin.webp" alt="" width="272" height="274" loading="lazy"><h3><span class="n">ii.</span>Signed by its <em>author.</em></h3><p class="note">Every memory carries an ML-DSA-65 signature, yours or your agent's. A tampered entry shows up as unverified.</p></div>
+      <div class="vow reveal"><img src="/img/border-eye.webp" alt="" width="1288" height="131" loading="lazy" style="object-fit:cover;object-position:46% 50%"><h3><span class="n">iii.</span>Watched, read <em>by read.</em></h3><p class="note">Every read and write by an agent lands in your access log, with its name and the time.</p></div>
+      <div class="vow reveal"><img src="/img/column.webp" alt="" width="174" height="365" loading="lazy"><h3><span class="n">iv.</span>Closed in <em>one click.</em></h3><p class="note">Revoke a key and it stops at once. Your data key rotates and every memory is re-sealed to the keys still open.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- II · VAULT -->
+<section class="vault" id="vault">
+  <div class="vault-top">
+    <div class="txt">
+      <div class="kick micro"><i></i>II · The vault</div>
+      <h2>One signature<br><em>opens it.</em></h2>
+      <p class="lede reveal">Your wallet signs one fixed message. In this tab, that signature becomes your vault keys: ML-KEM-768 wraps the data key, ML-DSA-65 signs every memory, AES-256-GCM seals the text. Same wallet, same vault, on any device. Bring your ChatGPT or Claude history in with one file.</p>
+      <p class="wl micro reveal">MetaMask · Rabby · Phantom · any EVM wallet</p>
+    </div>
+    <img class="art mz" src="/img/column-vase.webp" alt="Corinthian column and amphora in mosaic beads" width="1052" height="864" loading="lazy">
+  </div>
+  <div class="papyrus" id="open">
+    <div class="wrap">
+      <img class="cn tl" src="/img/corner-l.webp" alt=""><img class="cn tr" src="/img/corner-r.webp" alt="">
+      <img class="cn bl" src="/img/corner-l.webp" alt=""><img class="cn br" src="/img/corner-r.webp" alt="">
+      <div class="steps" id="steps"></div>
+      <div id="vaultApp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- III · EYES -->
+<section class="eyes" id="eyes">
+  <div class="wrap">
+    <div class="head">
+      <div class="kick micro"><i></i>III · The eyes<i></i></div>
+      <h2>A hundred eyes,<br><em>each one yours.</em></h2>
+      <p class="lede reveal">Every agent gets its own key, read only or read and write, with an expiry if you want one. Each key is a post-quantum keypair made in this tab and shown once. Teammates get a key too and open the vault in their browser, no wallet needed. Close an eye and your vault key rotates, so every memory is re-sealed for the eyes still open.</p>
+    </div>
+    <div id="keysApp" class="reveal"></div>
+  </div>
+</section>
+
+<!-- IV · AGORA -->
+<section class="agora" id="agora">
+  <div class="gallery">
+    <div class="pics">
+      <img class="l mz" src="/img/agora-arch.webp" alt="Mosaic arch and columns" width="630" height="756" loading="lazy">
+      <img class="r mz" style="--md:.2s" src="/img/agora-bust.webp" alt="Greek bust in mosaic beads" width="496" height="756" loading="lazy">
+    </div>
+    <div class="mid"><div class="kick micro"><i></i>IV · The agora<i></i></div><h2>Memory, sold<br><em>one read at a time.</em></h2></div>
+  </div>
+  <div class="agora-body">
+    <div class="wrap">
+      <div class="intro reveal">
+        <p class="lede">Bundle memories into a pack and set a price in USDG. Buyers and their agents pay over x402 on Robinhood Chain, straight to your wallet: ARGOS never holds the money. Each pack is sealed to the ARGOS server key, then re-sealed to each buyer once the payment is checked on chain. Sellers can anchor a fingerprint of each pack on Robinhood Chain, and buyers check it after decryption.</p>
+        <img src="/img/scroll.webp" alt="" width="794" height="162" loading="lazy">
+      </div>
+      <div class="search reveal"><input type="search" id="packQ" placeholder="Search packs" aria-label="Search packs"><select id="packSort" aria-label="Sort packs"><option value="new">Newest</option><option value="reads">Most read</option><option value="price">Lowest price</option></select><span class="micro" id="packCount"></span></div>
+      <div class="packs" id="packList"></div>
+      <div class="sellers" id="sellers"></div>
+      <div class="press reveal" id="publishBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- V · BUILD -->
+<section class="build" id="build">
+  <div class="wrap">
+    <div class="top">
+      <img class="reveal" src="/img/temple.webp" alt="" width="272" height="262" loading="lazy">
+      <div><div class="kick micro"><i></i>V · Build</div><h2>Plug in over MCP.<br><em>Pay over x402.</em></h2>
+        <p class="lede reveal">The MCP server decrypts on the agent's machine, never on ours. A pack endpoint answers 402 with its payment terms, like any x402 resource.</p></div>
+    </div>
+    <div class="cfg reveal">
+      <div><h3>One block of config.</h3><p>Issue a key in The eyes, then paste this in your MCP client. Add <span class="mono">AGENT_WALLET_KEY</span> (an EVM private key) only if the agent should buy packs on its own, from a small wallet holding a few USDG and a little ETH for gas on Robinhood Chain.</p></div>
+      <div class="kv"><pre id="mcpCfg"></pre><button class="sq" data-copy="mcpCfg" aria-label="Copy config"><svg><use href="#copy"/></svg></button></div>
+    </div>
+    <div class="tools reveal">
+      <div><code>recall</code><p>Search the vault, decrypted locally, signatures checked.</p></div>
+      <div><code>remember</code><p>Seal and sign a new memory. Write keys only.</p></div>
+      <div><code>recent</code><p>The latest memories.</p></div>
+      <div><code>forget</code><p>Delete one memory. Write keys only.</p></div>
+      <div><code>vault_info</code><p>Vault, access level, crypto in use.</p></div>
+      <div><code>packs_browse</code><p>List the packs for sale.</p></div>
+      <div><code>pack_buy</code><p>Pay one read over x402, decrypt it, import it if asked.</p></div>
+    </div>
+    <div class="cfg reveal">
+      <div><h3>Ask, pay,<br><em>ask again.</em></h3><p>Any client can buy a pack without the SDK: the payment is a plain USDG transfer on Robinhood Chain, chain id 4663.</p></div>
+      <div class="kv"><pre id="x402ex"></pre><button class="sq" data-copy="x402ex" aria-label="Copy example"><svg><use href="#copy"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img class="laurel reveal" src="/img/divider-laurel.webp" alt="" width="837" height="125" loading="lazy">
+    <div class="giant" id="giant" aria-hidden="true">ARGOS</div>
+    <div class="row">
+      <nav><a href="#oath">Oath</a><a href="#vault">Vault</a><a href="#eyes">Eyes</a><a href="#agora">Agora</a><a href="#build">Build</a><a href="https://x.com/argosmemory" target="_blank" rel="noopener">X</a></nav>
+      <div class="mono">ML-KEM-768 · ML-DSA-65 · AES-256-GCM · MCP · x402 · Robinhood Chain</div>
+    </div>
+  </div>
+</footer>
+
+<div id="selbar" class="selbar" hidden><span id="selN"></span><button class="b oc s" id="selClear">Clear</button><button class="b c s" id="selSell">Sell as a pack <span class="arr">→</span></button></div>
+<div id="dlg" class="dlg" hidden><div class="dlg-bg" data-close></div><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlg-h"><h3 id="dlgT"></h3><button class="x" data-close aria-label="Close">×</button></div><div class="dlg-b" id="dlgB"></div></div></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+
+import { createClient, createKeyClient, S, connectWallet, listWallets } from "/js/client.js";
+
+const MCP_FILE = "__MCP__";
+const EXPLORER = "https://robinhoodchain.blockscout.com";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const ago = (t) => { if (!t) return "never"; const s = (Date.now() - t) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; if (s < 86400) return Math.floor(s / 3600) + " h ago"; return Math.floor(s / 86400) + " d ago"; };
+const day = (t) => new Date(t || 0).toISOString().slice(0, 10);
+let toastT;
+function toast(msg, err) { const t = $("#toast"); t.textContent = msg; t.className = "on" + (err ? " err" : ""); clearTimeout(toastT); toastT = setTimeout(() => (t.className = ""), err ? 6500 : 3200); }
+const fail = (e) => {
+  console.error(e); const m = e?.shortMessage || e?.data?.message || e?.message || String(e);
+  const t = /user rejected|denied|rejected the request|ACTION_REJECTED|4001/i.test(m + (e?.code || "")) ? "Cancelled in wallet."
+    : /execution reverted|transfer amount exceeds|insufficient funds|gas required exceeds/i.test(m) ? "Your wallet could not send the USDG. Check you hold enough USDG and a little ETH for gas on Robinhood Chain, then try again."
+    : m;
+  toast(t, true);
+};
+
+// ---------- art: bead seals and eyes, drawn from hashes ----------
+const COL = ["#C14341", "#34476B", "#F3EBDD", "#1E2A42"];
+function seal(seed, cls = "") {
+  const h = S.sha256hex(String(seed)); let beads = "";
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, x = 20 + Math.cos(a) * 14, y = 20 + Math.sin(a) * 14; beads += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.1" fill="${COL[parseInt(h[i], 16) % 3]}" stroke="rgba(20,28,43,.35)" stroke-width=".6"/>`; }
+  return `<svg class="seal ${cls}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#E7DAC6"/>${beads}<circle cx="20" cy="20" r="6.5" fill="${COL[(parseInt(h[10], 16) % 2) * 3]}"/><circle cx="18.2" cy="18.2" r="1.6" fill="rgba(255,255,255,.7)"/></svg>`;
+}
+function eye(open, seed) {
+  const h = S.sha256hex(String(seed)); const iris = ["#BF433F", "#34476B", "#BF433F"][parseInt(h[0], 16) % 3];
+  if (!open) return `<svg class="eye" viewBox="0 0 120 64" aria-hidden="true"><path d="M6 30 Q60 66 114 30" fill="none" stroke="#F3EBDD" stroke-width="4" stroke-linecap="round"/>${[24, 42, 60, 78, 96].map((x, i) => `<line x1="${x}" y1="${44 + (i === 2 ? 4 : i % 4 ? 2 : -1)}" x2="${x + (x - 60) * .12}" y2="${56 + (i === 2 ? 4 : 0)}" stroke="#F3EBDD" stroke-width="3" stroke-linecap="round"/>`).join("")}</svg>`;
+  const bd = (parseInt(h.slice(1, 4), 16) % 60) / 10;
+  return `<svg class="eye" viewBox="0 0 120 64" aria-hidden="true"><defs><clipPath id="c${h.slice(0, 8)}"><path d="M4 32 Q60 -12 116 32 Q60 76 4 32Z"/></clipPath></defs><g class="lid" style="--bd:-${bd}s"><path d="M4 32 Q60 -12 116 32 Q60 76 4 32Z" fill="#F3EBDD"/><g clip-path="url(#c${h.slice(0, 8)})"><g class="iris"><circle cx="60" cy="32" r="19" fill="${iris}"/><circle cx="60" cy="32" r="12" fill="none" stroke="#F3EBDD" stroke-width="2" stroke-dasharray="2 3"/><circle cx="60" cy="32" r="8" fill="#1F2B44"/><circle cx="55" cy="26" r="3.4" fill="#fff"/></g></g><path d="M4 32 Q60 -12 116 32 Q60 76 4 32Z" fill="none" stroke="#BF433F" stroke-width="3"/></g></svg>`;
+}
+
+// ---------- reveal ----------
+const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+const watch = () => document.querySelectorAll(".reveal:not(.in)").forEach((e) => rio.observe(e));
+
+
+// ---------- motion ----------
+const MOTION = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function splitWords(el) {
+  let i = 0;
+  const walk = (node) => [...node.childNodes].forEach((n) => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach((w) => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.append(w); return; }
+        const o = document.createElement("span"); o.className = "w";
+        const inn = document.createElement("span"); inn.textContent = w; inn.style.setProperty("--wi", i++);
+        o.append(inn); frag.append(o);
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && n.tagName !== "BR" && !n.classList.contains("n")) walk(n);
+  });
+  walk(el);
+}
+document.querySelectorAll("section h2").forEach((h) => { splitWords(h); h.classList.add("reveal"); });
+document.querySelectorAll(".vow h3").forEach(splitWords);
+const h1 = $(".hero h1"); h1.innerHTML = [...h1.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
+const bar = $("#bar");
+const hero = $(".hero");
+[...hero.querySelectorAll(".mid>*")].forEach((el, i) => el.style.setProperty("--d", (0.25 + i * 0.12).toFixed(2) + "s"));
+h1.style.setProperty("--d", "0.6s");
+const heroImgs = [...hero.querySelectorAll("img.mz")];
+Promise.all(heroImgs.map((im) => im.decode().catch(() => {}))).then(() => requestAnimationFrame(() => { hero.classList.add("go"); heroImgs.forEach((im) => im.classList.add("in")); }));
+const mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); mio.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+document.querySelectorAll("img.mz:not(.hero img), #giant").forEach((el) => mio.observe(el));
+// stats count up once visible
+let ledgerSeen = false, lastStats = null;
+function countUp() {
+  if (!ledgerSeen || !lastStats) return;
+  document.querySelectorAll("[data-s]").forEach((b) => {
+    const k = b.dataset.s, to = +(lastStats[k] || 0), from = +(b.dataset.v || 0);
+    if (to === from && b.dataset.v !== undefined) return; b.dataset.v = to;
+    const fmt = (v) => k === "volumeUsd" ? "$" + v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US");
+    if (!MOTION) { b.textContent = fmt(to); return; }
+    const t0 = performance.now(), D = 1400;
+    const step = (t) => { const p = Math.min(1, (t - t0) / D), e = easeOut(p); b.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+new IntersectionObserver((es) => { if (es[0].isIntersecting) { ledgerSeen = true; countUp(); } }, { threshold: .4 }).observe($("#ledger"));
+// mono labels decrypt from Greek glyphs
+const GLY = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
+function prepScramble(el) {
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const texts = [];
+  while (tw.nextNode()) if (tw.currentNode.textContent.trim()) texts.push(tw.currentNode);
+  texts.forEach((t) => {
+    const f = document.createDocumentFragment();
+    [...t.textContent].forEach((c) => { if (c === " ") { f.append(" "); return; } const sp = document.createElement("span"); sp.className = "sc"; sp.dataset.c = c; sp.textContent = c; f.append(sp); });
+    t.replaceWith(f);
+  });
+  el.dataset.scr = "1";
+}
+function runScramble(el) {
+  const chars = [...el.querySelectorAll(".sc")]; if (!chars.length) return;
+  chars.forEach((c) => { c.style.width = c.getBoundingClientRect().width + "px"; });
+  const t0 = performance.now();
+  const plan = chars.map((c, i) => ({ c, start: i * 18, end: i * 18 + 260 + Math.random() * 260 }));
+  const step = (t) => {
+    const dt = t - t0; let live = false;
+    plan.forEach((p) => {
+      if (dt >= p.end) { if (p.c.textContent !== p.c.dataset.c) { p.c.textContent = p.c.dataset.c; p.c.classList.remove("on"); } return; }
+      live = true; if (dt >= p.start) { p.c.textContent = GLY[(Math.random() * GLY.length) | 0]; p.c.classList.add("on"); }
+    });
+    if (live) requestAnimationFrame(step); else chars.forEach((c) => (c.style.width = ""));
+  };
+  requestAnimationFrame(step);
+}
+if (MOTION) {
+  document.querySelectorAll(".kick, .hero .tag, .ledger .micro").forEach(prepScramble);
+  const sio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { sio.unobserve(e.target); setTimeout(() => runScramble(e.target), e.target.closest(".hero") ? 1100 : 100); } }), { rootMargin: "0px 0px -15% 0px" });
+  document.querySelectorAll("[data-scr]").forEach((el) => sio.observe(el));
+}
+// scroll and pointer: the paintings move with you
+if (MOTION) {
+  const mid = $(".hero .mid"), sunBar = $(".brand svg");
+  const gal = $(".gallery"), galMid = $(".gallery .mid");
+  const pap = $(".papyrus>.wrap");
+  const fine = matchMedia("(pointer: fine)").matches;
+  let mx = 0, my = 0, px = innerWidth / 2, py = innerHeight / 2, queued = false;
+  const prog = (el) => { const r = el.getBoundingClientRect(), vh = innerHeight; return { p: (vh - r.top) / (vh + r.height), on: r.bottom > -200 && r.top < vh + 200 }; };
+  const tick = () => {
+    queued = false; const y = scrollY, vh = innerHeight, W = innerWidth;
+    if (y < vh * 1.6) {
+      if (W > 1180) { mid.style.translate = `0 ${(y * 0.3).toFixed(1)}px`; mid.style.opacity = clamp(1 - y / (vh * 0.8)).toFixed(3); }
+    }
+    sunBar.style.rotate = (y * 0.2).toFixed(1) + "deg";
+    let s = prog(pap); if (s.on) { const e = easeOut(clamp(s.p / 0.4)); pap.style.transform = `perspective(1400px) rotateX(${((1 - e) * 10).toFixed(2)}deg) translateY(${((1 - e) * 60).toFixed(1)}px)`; pap.style.opacity = (0.3 + 0.7 * e).toFixed(3); }
+    s = prog(gal); if (s.on) { const e = easeOut(clamp(s.p / 0.5)); galMid.style.opacity = (0.2 + 0.8 * e).toFixed(3); }
+    if (fine) document.querySelectorAll(".eye .iris").forEach((ir) => {
+      const r = ir.closest("svg").getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, kk = Math.min(1, d / 300);
+      ir.style.transform = `translate(${(dx / d * 9 * kk).toFixed(2)}px,${(dy / d * 5 * kk).toFixed(2)}px)`;
+    });
+  };
+  const req = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
+  addEventListener("scroll", req, { passive: true });
+  addEventListener("resize", req);
+  if (fine) addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; req(); }, { passive: true });
+  req();
+}
+
+// ---------- app state ----------
+const ST = { status: null, brand: "ARGOS", account: null, wallet: null, client: null, mode: "owner", mem: [], sel: new Set(), filter: "", busy: false, lastKey: null, packs: [], opened: {}, sort: "new" };
+const member = () => ST.mode === "member" && !!ST.client?.unlocked;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const usd = (v) => { const s = Number(v).toFixed(6).replace(/0+$/, ""); const [a, b = ""] = s.split("."); return a + "." + b.padEnd(2, "0"); };
+const STAR = (n, sz = 12) => { let o = ""; for (let i = 1; i <= 5; i++) o += `<svg viewBox="0 0 20 20" width="${sz}" height="${sz}" aria-hidden="true"><path d="M10 1.6l2.5 5.4 5.9.6-4.4 4 1.3 5.8L10 14.5 4.7 17.4 6 11.6 1.6 7.6l5.9-.6z" fill="${i <= Math.round(n) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.3"/></svg>`; return `<span class="stars" aria-label="${n} of 5">${o}</span>`; };
+const CHECK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-copy]"); if (!b) return;
+  const el = document.getElementById(b.dataset.copy); const txt = el.value ?? el.textContent;
+  try { await navigator.clipboard.writeText(txt.trim()); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1200); toast("Copied."); } catch { toast("Copy failed, select the text manually.", true); }
+});
+const CA = $("#caText").textContent.trim();
+if (!/^0x[0-9a-fA-F]{40}$/.test(CA)) { $("#caText").textContent = "launching soon"; $(".ca .sq").style.display = "none"; }
+
+async function loadStatus() {
+  try {
+    const s = await (await fetch("/api/status")).json(); ST.status = s; ST.brand = s.brand || "ARGOS"; const st = s.stats || {};
+    lastStats = st; countUp();
+  } catch {}
+}
+
+// ---------- dialog ----------
+const D = { el: $("#dlg"), onClose: null, lock: false };
+function openDlg(title, html, { wide = false, onClose } = {}) {
+  $("#dlgT").textContent = title; $("#dlgB").innerHTML = html;
+  D.el.classList.toggle("wide", wide); D.el.hidden = false; document.body.classList.add("noscroll"); D.onClose = onClose || null;
+  requestAnimationFrame(() => D.el.classList.add("on"));
+  D.el.querySelector("input,textarea,.dlg-a .b")?.focus({ preventScroll: true });
+}
+function closeDlg() {
+  if (D.el.hidden) return;
+  D.el.classList.remove("on"); D.el.hidden = true; document.body.classList.remove("noscroll");
+  const c = D.onClose; D.onClose = null; c?.();
+}
+D.el.addEventListener("click", (e) => { if (e.target.closest("[data-close]") && !D.lock) closeDlg(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !D.lock) closeDlg(); });
+function ask(title, text, ok = "Confirm", danger = false) {
+  return new Promise((res) => {
+    let done = false;
+    openDlg(title, `<p class="dlg-p">${text}</p><div class="dlg-a"><button class="b o" data-close>Cancel</button><button class="b ${danger ? "danger" : ""}" id="dlgOk">${ok}</button></div>`, { onClose: () => { if (!done) res(false); } });
+    $("#dlgOk").addEventListener("click", () => { done = true; closeDlg(); res(true); });
+  });
+}
+
+// ---------- wallet: only on click ----------
+function pickWallet(ws) {
+  return new Promise((res, rej) => {
+    let done = false;
+    openDlg("Choose a wallet", `<div class="wl-list">${ws.map((w) => `<button class="wl-item" data-wid="${esc(w.id)}">${w.icon && /^data:image\//.test(w.icon) ? `<img src="${esc(w.icon)}" alt="" width="28" height="28">` : `<span class="wl-dot"></span>`}<span>${esc(w.name)}</span><span class="arr">→</span></button>`).join("")}</div><p class="dlg-note">Robinhood Chain is added to your wallet if it is missing.</p>`,
+      { onClose: () => { if (!done) rej(Object.assign(new Error("Cancelled in wallet."), { code: 4001 })); } });
+    D.el.querySelectorAll("[data-wid]").forEach((b) => b.addEventListener("click", () => { done = true; closeDlg(); res(b.dataset.wid); }));
+  });
+}
+async function connect() {
+  const ws = listWallets();
+  const id = ws.length > 1 ? await pickWallet(ws) : ws[0]?.id;
+  ST.wallet = await connectWallet(id);
+  ST.account = ST.wallet.address;
+  ST.mode = "owner"; ST.mem = [];
+  ST.client = createClient({ base: "", brand: ST.brand, wallet: ST.wallet });
+  ST.wallet.on("accountsChanged", (accs) => { const a = (accs && accs[0] || "").toLowerCase(); if (ST.account && a !== ST.account) { resetWallet(); toast(a ? "Wallet changed, vault locked." : "Wallet disconnected."); } });
+  renderWallet(); renderAll(); renderPacks(); return true;
+}
+function resetWallet() { ST.client?.lock(); Object.assign(ST, { account: null, wallet: null, client: null, mem: [], sel: new Set(), lastKey: null }); renderWallet(); renderAll(); renderPacks(); }
+async function disconnect() { try { await ST.wallet?.disconnect(); } catch {} resetWallet(); toast("Wallet disconnected."); }
+function renderWallet() {
+  $("#walletBox").innerHTML = ST.account
+    ? `<a class="pill" href="#open" title="${ST.account}"><i></i>${short(ST.account)}</a><button class="b c s" id="discBtn">Disconnect</button>`
+    : `<button class="b c s" data-unlock data-go>Open vault</button>`;
+  $("#discBtn")?.addEventListener("click", disconnect);
+}
+async function unlock() {
+  if (ST.busy || (unlocked() && !member())) return; ST.busy = true; renderAll();
+  try {
+    if (!ST.account) await connect();
+    if (ST.mode !== "owner" || !ST.client?.unlock || ST.client.member) { ST.mode = "owner"; ST.mem = []; ST.client = createClient({ base: "", brand: ST.brand, wallet: ST.wallet }); }
+    toast("Sign in your wallet. It costs nothing and sends no transaction.");
+    await ST.client.unlock(); await loadMem(); toast("Vault open."); loadStatus();
+  } catch (e) { fail(e); } finally { ST.busy = false; renderAll(); }
+}
+async function loadMem() { ST.mem = (await ST.client.memories()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); }
+const unlocked = () => !!ST.client?.unlocked;
+const authorName = (m) => { if (member()) return m.by === ST.client.state.id ? "you" : m.by === "owner" ? "owner" : m.author || "teammate"; if (m.by === "owner") return m.author && m.author !== "owner" ? m.author : "you"; const g = (ST.client?.state?.agents || []).find((x) => x.id === m.by); return g ? g.label.replace(/^team:/, "") : m.author || "agent"; };
+const openBtn = (cls = "") => `<button class="b ${cls}" data-unlock ${ST.busy ? "disabled" : ""}>${ST.busy ? "Waiting for wallet" : ST.account ? "Sign to open" : "Open your vault"} <span class="arr">→</span></button>`;
+
+// ---------- get started ----------
+function renderSteps() {
+  if (member()) { $("#steps").innerHTML = ""; return; }
+  const open = unlocked(), ag = (ST.client?.state?.agents || []).filter((a) => !a.revoked);
+  const s = [
+    { t: "Open your vault", d: "One signature, no gas", done: open, go: "unlock" },
+    { t: "Seal a memory", d: "Encrypted in this tab", done: open && ST.mem.length > 0, go: "seal" },
+    { t: "Open an eye", d: "One key per agent", done: open && ag.length > 0, go: "eye" },
+    { t: "Plug in your agent", d: "Paste the MCP config", done: open && ag.some((a) => a.lastUsed), go: "plug" },
+  ];
+  const cur = s.findIndex((x) => !x.done), n = s.filter((x) => x.done).length;
+  $("#steps").innerHTML = `<div class="steps-h micro"><span>${n === 4 ? "All set" : "Get started"}</span><span>${n} of 4 done</span></div>
+    <ol>${s.map((x, i) => `<li class="${x.done ? "done" : i === cur ? "cur" : ""}"><button data-step="${x.go}" ${!open && i > 0 ? "disabled" : ""}><span class="n">${x.done ? CHECK : i + 1}</span><span><b>${x.t}</b><small>${x.d}</small></span></button></li>`).join("")}</ol>`;
+}
+function goStep(k) {
+  if (k === "unlock") return unlocked() ? $("#vaultApp").scrollIntoView({ behavior: "smooth", block: "start" }) : unlock();
+  if (k === "seal") { const t = $("#memText"); t?.scrollIntoView({ behavior: "smooth", block: "center" }); t?.focus({ preventScroll: true }); return; }
+  if (k === "eye") { $("#keysApp").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#agLabel")?.focus({ preventScroll: true }), 600); return; }
+  if (k === "plug") { const i = $(".issued.on"); (i || $("#build")).scrollIntoView({ behavior: "smooth", block: i ? "center" : "start" }); }
+}
+
+// ---------- vault ----------
+function renderVault() {
+  const el = $("#vaultApp");
+  if (!unlocked()) {
+    el.innerHTML = `<div class="locked"><img src="/img/medal-eye.webp" alt="" width="273" height="273"><div><div class="micro dim">Sealed</div><h3>Nothing opens<br><em>without your wallet.</em></h3>
+      <p>Opening asks for one signature, two the first time to create the vault. No transaction, no gas. The same wallet always opens the same vault.</p><div class="row2">${openBtn()}<button class="b o" data-shared>Open a shared vault</button></div></div></div>`;
+    return;
+  }
+  const st = ST.client.state; const q = ST.filter.trim(); const shown = q ? S.search(ST.mem, q, 200) : ST.mem;
+  const allSel = shown.length > 0 && shown.every((m) => ST.sel.has(m.id));
+  const M = member(), canWrite = !M || st.scope === "write";
+  el.innerHTML = `<div class="vhead"><div class="who">${seal(st.address, "l")}<div><b>${M ? "Shared vault " : ""}${short(st.address)}</b><div class="micro dim" style="margin-top:5px">${M ? `You are ${esc(st.label)} · ${st.scope === "write" ? "read and write" : "read only"}` : "Vault key v" + st.ver}</div></div></div>
+      <div class="vstat micro"><span>${plural(ST.mem.length, "memory", "memories")}</span>${M ? "" : `<span>${plural((st.agents || []).filter((a) => !a.revoked).length, "eye", "eyes")} open</span>`}</div>
+      <div class="act">${M ? "" : `<button class="b o s" id="importBtn">Import</button>`}${ST.mem.length ? `<button class="b o s" id="exportBtn">Export</button>` : ""}<button class="b o s" id="refreshBtn">Refresh</button><button class="b o s" id="lockBtn">${M ? "Leave" : "Lock"}</button></div></div>
+    ${canWrite ? "" : `<p class="ro">Read only key. The owner can give you a read and write key.</p>`}
+    <div class="composer" ${canWrite ? "" : "hidden"}><textarea id="memText" placeholder="Tell your agents something worth keeping." maxlength="20000" aria-label="New memory"></textarea>
+      <div class="side"><input type="text" id="memTags" placeholder="Tags, comma separated" maxlength="120" aria-label="Tags"><button class="b" id="sealBtn">Seal it <span class="arr">→</span></button><p class="hint">Sealed and signed in this tab before it is sent. Ctrl + Enter to seal.</p></div></div>
+    <div class="vtools"><input type="search" id="memQ" placeholder="Search ${M ? "this vault" : "your memories"}" value="${esc(ST.filter)}" aria-label="Search memories">
+      ${!M && shown.length ? `<label class="chk sm"><input type="checkbox" id="selAll" ${allSel ? "checked" : ""}> Select all</label>` : ""}${M ? "" : `<span class="micro">Select memories to sell them as a pack</span>`}</div>
+    <div class="slips">${shown.length ? shown.map(slip).join("") : `<div class="void">${q ? "No match." : M ? "This vault is empty." : "An empty vessel. Seal your first memory above, or import your history."}</div>`}</div>`;
+  $("#memQ").addEventListener("input", (e) => { ST.filter = e.target.value; const pos = e.target.selectionStart; renderVault(); const n = $("#memQ"); n.focus(); n.setSelectionRange(pos, pos); });
+  $("#memText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sealMemory(); } });
+  $("#sealBtn").addEventListener("click", sealMemory);
+  $("#selAll")?.addEventListener("change", (e) => { shown.forEach((m) => (e.target.checked ? ST.sel.add(m.id) : ST.sel.delete(m.id))); renderVault(); renderSel(); renderPublish(); });
+  $("#importBtn")?.addEventListener("click", importDlg);
+  $("#exportBtn")?.addEventListener("click", exportVault);
+  $("#lockBtn").addEventListener("click", () => { const m = member(); ST.client.lock(); if (m) { ST.client = ST.wallet ? createClient({ base: "", brand: ST.brand, wallet: ST.wallet }) : null; ST.mode = "owner"; } ST.mem = []; ST.sel.clear(); ST.lastKey = null; renderAll(); toast(m ? "You left the shared vault." : "Vault locked."); });
+  $("#refreshBtn").addEventListener("click", async (e) => { const b = e.currentTarget; b.disabled = true; try { await ST.client.sync(); await loadMem(); renderAll(); toast("Up to date."); } catch (er) { fail(er); if (member() && er.status === 401) { ST.client.lock(); ST.client = null; ST.mode = "owner"; ST.mem = []; renderAll(); } else b.disabled = false; } });
+}
+function slip(m) {
+  const M = member(), canWrite = !M || ST.client.state.scope === "write";
+  if (M) return `<div class="slip nosel"><div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</div></div>
+    <div class="c">${seal(m.id)}${canWrite ? `<button class="lk r" data-forget="${m.id}">Forget</button>` : ""}</div></div>`;
+  return `<div class="slip ${ST.sel.has(m.id) ? "on" : ""}"><input class="tick" type="checkbox" data-sel="${m.id}" ${ST.sel.has(m.id) ? "checked" : ""} aria-label="Select for a pack">
+    <div><div class="t">${esc(m.text)}</div><div class="m"><span>${day(m.ts)}</span><span>by ${esc(authorName(m))}</span>${m.verified ? `<span class="v">ML-DSA signed</span>` : `<span class="x">signature not verified</span>`}${(m.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</div></div>
+    <div class="c">${seal(m.id)}<button class="lk r" data-forget="${m.id}">Forget</button></div></div>`;
+}
+async function sealMemory() {
+  const text = $("#memText").value.trim(); if (!text) { $("#memText").focus(); return toast("Write something first.", true); }
+  const tags = $("#memTags").value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 8);
+  const b = $("#sealBtn"); b.disabled = true; b.textContent = "Sealing";
+  try { await ST.client.remember(text, tags); await loadMem(); renderAll(); toast("Sealed and signed."); loadStatus(); } catch (e) { fail(e); b.disabled = false; b.innerHTML = 'Seal it <span class="arr">→</span>'; }
+}
+function renderSel() {
+  const n = unlocked() && !member() ? ST.sel.size : 0, b = $("#selbar");
+  b.hidden = !n; document.body.classList.toggle("sel", !!n);
+  if (n) $("#selN").textContent = n + " selected";
+}
+document.addEventListener("change", (e) => {
+  const id = e.target.dataset?.sel; if (!id) return;
+  e.target.checked ? ST.sel.add(id) : ST.sel.delete(id);
+  e.target.closest(".slip")?.classList.toggle("on", e.target.checked);
+  const all = $("#selAll"); if (all) { const ids = [...document.querySelectorAll("[data-sel]")].map((x) => x.dataset.sel); all.checked = ids.length > 0 && ids.every((x) => ST.sel.has(x)); }
+  renderSel(); renderPublish();
+});
+$("#selClear").addEventListener("click", () => { ST.sel.clear(); renderVault(); renderSel(); renderPublish(); });
+$("#selSell").addEventListener("click", sellDlg);
+document.addEventListener("click", async (e) => {
+  const u = e.target.closest("[data-unlock]");
+  if (u) { if (u.hasAttribute("data-go")) $("#open").scrollIntoView({ behavior: "smooth" }); return unlock(); }
+  const sp = e.target.closest("[data-step]"); if (sp) return goStep(sp.dataset.step);
+  if (e.target.closest("[data-shared]")) return sharedDlg();
+  if (e.target.closest("[data-sell]")) return sellDlg();
+  const f = e.target.closest("[data-forget]");
+  if (f) {
+    const m = ST.mem.find((x) => x.id === f.dataset.forget);
+    if (!(await ask("Forget this memory?", `<span class="q">${esc((m?.text || "").slice(0, 160))}</span>It is deleted from your vault. Agents will not see it again.`, "Forget", true))) return;
+    try { await ST.client.forget(f.dataset.forget); ST.sel.delete(f.dataset.forget); await loadMem(); renderAll(); toast("Forgotten."); } catch (er) { fail(er); }
+  }
+  const r = e.target.closest("[data-revoke]");
+  if (r) {
+    const a = (ST.client?.state?.agents || []).find((x) => x.id === r.dataset.revoke);
+    if (!(await ask(`Close the eye of ${esc(a?.label || "this agent")}?`, "Its key stops working right away. Your vault key rotates and every memory is re-sealed for the eyes still open. Your wallet asks for one signature.", "Close this eye", true))) return;
+    r.disabled = true;
+    try { toast("Closing the eye and rotating your vault key."); const v = await ST.client.revokeAgent(r.dataset.revoke); if (ST.lastKey?.id === r.dataset.revoke) ST.lastKey = null; await loadMem(); renderAll(); toast("Eye closed. Vault key is now v" + v + "."); } catch (er) { fail(er); r.disabled = false; }
+  }
+  const bp = e.target.closest("[data-buy]"); if (bp) buyDlg(bp.dataset.buy);
+  const up = e.target.closest("[data-unpub]");
+  if (up) {
+    if (!(await ask("Withdraw this pack?", "It leaves the Agora now. Buyers who already paid keep what they read.", "Withdraw", true))) return;
+    try { await ST.client.unpublishPack(up.dataset.unpub); toast("Pack withdrawn."); loadPacks(); renderPublish(); } catch (er) { fail(er); }
+  }
+});
+
+// ---------- shared vault (teammate key, no wallet) ----------
+function sharedDlg() {
+  openDlg("Open a shared vault", `<p class="dlg-p">Paste the key the vault owner sent you. It opens their vault in this tab, decrypted here. No wallet needed.</p>
+    <label class="fl"><span>Teammate key</span><input id="shKey" autocomplete="off" spellcheck="false" placeholder="sm1.0x..."></label>
+    <p class="dlg-note">The owner can close your key at any time. Every read you make lands in their access log.</p>
+    <div class="dlg-a"><button class="b o" data-close>Cancel</button><button class="b" id="shBtn">Open vault</button></div>`);
+  const go = async () => {
+    const b = $("#shBtn"); const key = $("#shKey").value.trim();
+    if (!/^sm1\.0x[0-9a-fA-F]{40}\.[0-9a-f]+\.[A-Za-z0-9_-]+$/.test(key)) { $("#shKey").focus(); return toast("This does not look like a vault key.", true); }
+    b.disabled = true; b.textContent = "Opening";
+    try {
+      const kc = createKeyClient({ base: "", key }); await kc.unlock();
+      ST.client = kc; ST.mode = "member"; ST.sel.clear(); ST.lastKey = null; await loadMem();
+      closeDlg(); renderAll(); $("#open").scrollIntoView({ behavior: "smooth" }); toast("Shared vault open.");
+    } catch (e) { fail(e); b.disabled = false; b.textContent = "Open vault"; }
+  };
+  $("#shBtn").addEventListener("click", go); $("#shKey").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+}
+
+// ---------- export: the whole vault, decrypted, as one JSON file ----------
+async function exportVault() {
+  if (!(await ask("Export your vault?", `This downloads ${plural(ST.mem.length, "memory", "memories")} as a decrypted JSON file. Anyone who gets the file can read it, so keep it somewhere safe.`, "Download"))) return;
+  const st = ST.client.state;
+  const data = { vault: st.address, exported: new Date().toISOString(), source: location.origin, memories: ST.mem.map((m) => ({ id: m.id, ts: m.ts, author: authorName(m), signed: !!m.verified, tags: m.tags || [], text: m.text })) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `argos-vault-${st.address.slice(2, 8)}-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Vault exported.");
+}
+
+// ---------- import (ChatGPT / Claude exports, notes) ----------
+function parseImport(name, text) {
+  const clip = (t) => String(t).replace(/[ \t]+\n/g, "\n").trim().slice(0, 4000);
+  const out = []; let src = "notes";
+  if (/\.json$/i.test(name) || /^\s*[\[{]/.test(text)) {
+    let d; try { d = JSON.parse(text); } catch { throw new Error("This JSON file could not be read."); }
+    const arr = Array.isArray(d) ? d : Array.isArray(d.conversations) ? d.conversations : [d];
+    for (const c of arr) {
+      if (typeof c === "string") { src = "list"; out.push({ text: clip(c) }); continue; }
+      if (c && c.mapping) {
+        src = "ChatGPT";
+        const said = Object.values(c.mapping).map((n) => n && n.message).filter((m) => m && m.author && m.author.role === "user" && m.content && Array.isArray(m.content.parts))
+          .sort((a, b) => (a.create_time || 0) - (b.create_time || 0)).map((m) => m.content.parts.filter((x) => typeof x === "string").join(" ").trim()).filter(Boolean);
+        if (said.length) out.push({ text: clip((c.title ? c.title + ": " : "") + said.join("\n")) });
+      } else if (c && Array.isArray(c.chat_messages)) {
+        src = "Claude";
+        const said = c.chat_messages.filter((m) => m.sender === "human").map((m) => String(m.text || (m.content || []).map((x) => x.text || "").join(" ")).trim()).filter(Boolean);
+        if (said.length) out.push({ text: clip((c.name ? c.name + ": " : "") + said.join("\n")) });
+      } else if (c && typeof c.text === "string") { src = "list"; out.push({ text: clip(c.text), tags: Array.isArray(c.tags) ? c.tags.map(String).slice(0, 6) : [] }); }
+    }
+  } else {
+    text.split(/\n\s*\n/).map((x) => x.trim()).filter((x) => x.length > 2).forEach((x) => out.push({ text: clip(x) }));
+  }
+  return { src, items: out.filter((x) => x.text).slice(0, 1000) };
+}
+function importDlg() {
+  let parsed = null;
+  openDlg("Import memories", `<p class="dlg-p">Bring your history in. Drop a ChatGPT or Claude export (conversations.json), a JSON list, or a text file with one memory per paragraph.</p>
+    <label class="drop" id="drop"><input type="file" id="impFile" accept=".json,.txt,.md,application/json,text/plain" hidden><b>Choose a file</b><span>or drop it here</span></label>
+    <div id="impPrev"></div>
+    <p class="dlg-note">The file is read in this tab. Only your own messages are kept, and each memory is sealed and signed here before it is sent.</p>
+    <div class="dlg-a"><button class="b o" data-close>Cancel</button><button class="b" id="impBtn" disabled>Import</button></div>`, { wide: true });
+  const show = async (f) => {
+    if (!f) return;
+    if (f.size > 60 * 1024 * 1024) return toast("This file is over 60 MB.", true);
+    try {
+      parsed = parseImport(f.name, await f.text());
+      const n = parsed.items.length;
+      $("#impPrev").innerHTML = n ? `<div class="dlg-list"><div class="micro">${plural(n, "memory", "memories")} found${parsed.src !== "notes" && parsed.src !== "list" ? " in your " + parsed.src + " export" : ""}</div><ul>${parsed.items.slice(0, 3).map((x) => `<li>${esc(x.text.slice(0, 180))}${x.text.length > 180 ? "…" : ""}</li>`).join("")}${n > 3 ? `<li class="more">and ${n - 3} more</li>` : ""}</ul></div>` : `<p class="dlg-p">Nothing to import in this file.</p>`;
+      const b = $("#impBtn"); b.disabled = !n; b.textContent = n ? `Seal and import ${n}` : "Import";
+    } catch (e) { fail(e); }
+  };
+  $("#impFile").addEventListener("change", (e) => show(e.target.files[0]));
+  const dz = $("#drop");
+  ["dragenter", "dragover"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.add("on"); }));
+  ["dragleave", "drop"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.remove("on"); }));
+  dz.addEventListener("drop", (e) => show(e.dataTransfer.files[0]));
+  $("#impBtn").addEventListener("click", async () => {
+    const b = $("#impBtn"), items = parsed.items, tag = parsed.src.toLowerCase(); b.disabled = true; D.lock = true;
+    try {
+      for (let i = 0; i < items.length; i += 100) {
+        b.textContent = `Sealing ${Math.min(i + 100, items.length)} of ${items.length}`;
+        await ST.client.importMany(items.slice(i, i + 100).map((x) => ({ text: x.text, tags: [...new Set([...(x.tags || []), tag === "notes" || tag === "list" ? "import" : tag])], source: "import " + parsed.src })));
+      }
+      D.lock = false; closeDlg(); await loadMem(); renderAll(); loadStatus(); toast(plural(items.length, "memory", "memories") + " sealed and imported.");
+    } catch (e) { D.lock = false; fail(e); await loadMem().catch(() => {}); renderAll(); b.disabled = false; b.textContent = "Retry"; }
+  });
+}
+
+// ---------- eyes (agent keys) ----------
+async function renderKeys() {
+  const el = $("#keysApp");
+  if (member()) { el.innerHTML = `<div class="keys"><div class="kc new"><div class="micro">Shared vault</div><h4>Only the owner opens and closes eyes.</h4><p style="font-size:15px;color:rgba(20,28,43,.7)">You are reading this vault with a key the owner gave you. Every read you make is on their record.</p></div></div>`; return; }
+  if (!unlocked()) { el.innerHTML = `<div class="keys"><div class="kc new"><div class="micro">New eye</div><h4>Open your vault to give an agent its key.</h4><p style="font-size:15px;color:rgba(20,28,43,.7)">Keys are made in this tab from your vault key.</p><div style="margin-top:auto">${openBtn()}</div></div></div>`; return; }
+  const ag = ST.client.state.agents || []; const k = ST.lastKey;
+  el.innerHTML = `<div class="keys">
+    <div class="kc new"><div class="micro">New eye</div><select id="agKind" aria-label="For"><option value="agent">For an agent (MCP)</option><option value="team">For a teammate (browser)</option></select><input type="text" id="agLabel" placeholder="Agent name, e.g. claude-desktop" maxlength="36" aria-label="Name">
+      <div class="row"><select id="agScope" aria-label="Access"><option value="read">Read only</option><option value="write">Read and write</option></select><select id="agExp" aria-label="Expiry"><option value="0">No expiry</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select></div>
+      <button class="b" id="agBtn" style="margin-top:auto;justify-content:center">Open an eye <span class="arr">→</span></button></div>
+    ${ag.map((a) => { const dead = a.revoked || (a.expires && a.expires < Date.now()); return `<div class="kc ${dead ? "dead" : ""}">
+      <div class="scope"><span class="micro" style="opacity:.7">${a.scope === "write" ? "Read · Write" : "Read only"}</span><span class="st ${dead ? "" : "live"}">${a.revoked ? "Closed" : dead ? "Expired" : "Open"}</span></div>
+      ${eye(!dead, a.id)}<h4>${esc(a.label.replace(/^team:/, ""))}</h4>${/^team:/.test(a.label) ? `<span class="who-k">Teammate</span>` : ""}
+      <div class="m"><span>${a.revoked ? "closed" : a.expires ? (a.expires < Date.now() ? "expired" : "open until " + day(a.expires)) : "no expiry"}</span><span>used ${ago(a.lastUsed)}</span><span>${plural(a.reads, "read", "reads")} · ${plural(a.writes, "write", "writes")}</span></div>
+      ${a.revoked ? "" : `<button class="lk" data-revoke="${a.id}">Close this eye</button>`}</div>`; }).join("")}
+  </div>
+  <div class="issued ${k ? "on" : ""}">${k && k.kind === "team" ? `<div class="w">Key for ${esc(k.label.replace(/^team:/, ""))}, ${k.scope === "write" ? "read and write" : "read only"}. Shown once, send it now.</div>
+    <ol class="how"><li><b>1</b>Copy the key below and send it to your teammate privately.</li><li><b>2</b>They open argosmemory.tech and click Open a shared vault. No wallet needed.</li><li><b>3</b>They paste the key. Every read they make lands in your access log.</li></ol>
+    <div class="micro">Teammate key</div><div class="kv"><code id="newKey">${esc(k.key)}</code><button class="sq" data-copy="newKey" aria-label="Copy key"><svg><use href="#copy"/></svg></button></div>
+    <div style="margin-top:18px"><button class="b o s" id="hideKey">I sent it, hide</button></div>` : k ? `<div class="w">Key for ${esc(k.label)}, ${k.scope === "write" ? "read and write" : "read only"}. Shown once, store it now.</div>
+    <ol class="how"><li><b>1</b>Copy the MCP config below.</li><li><b>2</b>Paste it into your MCP client: Claude Desktop, Cursor or any client that speaks MCP.</li><li><b>3</b>Restart the client and ask your agent what it remembers.</li></ol>
+    <div class="micro">MCP config</div><div class="kv"><pre id="newCfg">${esc(JSON.stringify(ST.client.mcpConfig(k.key, location.origin, MCP_FILE), null, 2))}</pre><button class="sq" data-copy="newCfg" aria-label="Copy config"><svg><use href="#copy"/></svg></button></div>
+    <div class="micro">Vault key only</div><div class="kv"><code id="newKey">${esc(k.key)}</code><button class="sq" data-copy="newKey" aria-label="Copy key"><svg><use href="#copy"/></svg></button></div>
+    <div style="margin-top:18px"><button class="b o s" id="hideKey">I stored it, hide</button></div>` : ""}</div>
+  <div class="trail"><div><div class="kick micro"><i></i>Access log</div><h3>Every read,<br><em>on the record.</em></h3><p class="micro" style="opacity:.55;margin-top:18px">Last 30 days</p></div><ol id="logList"><li><span class="d">Loading</span></li></ol></div>`;
+  $("#agBtn").addEventListener("click", createAgent);
+  $("#agKind").addEventListener("change", (e) => { $("#agLabel").placeholder = e.target.value === "team" ? "Teammate name, e.g. sarah" : "Agent name, e.g. claude-desktop"; });
+  $("#agLabel").addEventListener("keydown", (e) => { if (e.key === "Enter") createAgent(); });
+  $("#hideKey")?.addEventListener("click", () => { ST.lastKey = null; renderKeys(); });
+  let log = []; try { log = (await ST.client.log()).log; } catch {}
+  const nameOf = (id) => id === "owner" ? "you" : (ag.find((a) => a.id === id)?.label || String(id).slice(0, 8));
+  const L = $("#logList"); if (!L) return;
+  L.innerHTML = log.length ? log.slice(0, 120).map((l) => `<li class="${l.action === "write" ? "w" : l.action === "read" ? "r" : ""}"><span class="d">${new Date(l.ts).toLocaleString("en-GB")}</span><span>${esc(nameOf(l.actor))}</span><span class="a">${esc(l.action.replace(".", " "))}${l.action === "read" ? " · " + esc(l.ref) : ""}</span></li>`).join("") : `<li><span class="d">No activity yet.</span></li>`;
+}
+async function createAgent() {
+  const kind = $("#agKind").value; const name = $("#agLabel").value.trim() || (kind === "team" ? "teammate" : "agent");
+  const label = (kind === "team" ? "team:" : "") + name; const scope = $("#agScope").value; const expiresDays = +$("#agExp").value;
+  const b = $("#agBtn"); if (b.disabled) return; b.disabled = true; b.textContent = "Opening";
+  try {
+    ST.lastKey = { ...(await ST.client.createAgent({ label, scope, expiresDays })), kind }; await renderKeys(); renderVault(); renderSteps(); toast(kind === "team" ? "Key ready. Send it to your teammate." : "Eye open. Copy its config now."); loadStatus();
+    $(".issued.on")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) { fail(e); b.disabled = false; b.innerHTML = 'Open an eye <span class="arr">→</span>'; }
+}
+
+// ---------- agora ----------
+async function loadPacks() {
+  try { const q = $("#packQ").value.trim(); ST.packs = (await (await fetch("/api/packs" + (q ? "?q=" + encodeURIComponent(q) : ""))).json()).packs || []; } catch { ST.packs = []; }
+  renderPacks();
+}
+function sortedPacks() {
+  const p = [...ST.packs];
+  if (ST.sort === "reads") p.sort((a, b) => b.reads - a.reads || b.created - a.created);
+  else if (ST.sort === "price") p.sort((a, b) => a.priceUsd - b.priceUsd || b.created - a.created);
+  else p.sort((a, b) => b.created - a.created);
+  return p;
+}
+function card(p) {
+  const mine = ST.account && p.owner === ST.account, opened = !!ST.opened[p.id];
+  return `<article class="pk">
+    <div class="hd">${seal(p.owner)}<span>${short(p.owner)}</span>${mine ? `<span class="yours">Yours</span>` : ""}<span class="cnt">${plural(p.items, "memory", "memories")}</span></div>
+    ${p.anchor ? `<a class="anc" href="${EXPLORER}/tx/${p.anchor}" target="_blank" rel="noopener">${CHECK} Anchored on Robinhood Chain</a>` : ""}
+    <h4>${esc(p.title)}</h4>
+    ${p.reviews ? `<div class="rt">${STAR(p.rating)}<span>${p.rating.toFixed(1)} · ${plural(p.reviews, "review", "reviews")}</span></div>` : ""}
+    ${p.about ? `<p>${esc(p.about)}</p>` : ""}
+    ${p.preview ? `<div class="pv"><span>Free preview</span>${esc(p.preview.slice(0, 160))}${p.preview.length > 160 ? "…" : ""}</div>` : ""}
+    ${(p.tags || []).length ? `<div class="tg">${p.tags.slice(0, 5).map((t) => `<span>#${esc(t)}</span>`).join("")}</div>` : ""}
+    <div class="ft"><div class="pr"><div><b>${usd(p.priceUsd)}</b><small>USDG / read</small></div><div class="s">${plural(p.reads, "read", "reads")} · listed ${ago(p.created)}</div></div>
+      <button class="b ${opened ? "o" : ""}" data-buy="${p.id}">${opened ? "View" : "Buy one read"}</button></div></article>`;
+}
+function renderPacks() {
+  $("#packCount").textContent = ST.packs.length ? plural(ST.packs.length, "pack", "packs") + " for sale" : "";
+  $("#packList").innerHTML = ST.packs.length ? sortedPacks().map(card).join("")
+    : `<div class="empty"><b>${$("#packQ").value.trim() ? "No pack matches." : "No packs yet."}</b><p>Seal memories in your vault, select them and sell the first pack.</p><a class="b c" href="#open">Go to your vault</a></div>`;
+}
+async function loadSellers() {
+  let list = []; try { list = (await (await fetch("/api/sellers")).json()).sellers || []; } catch {}
+  const el = $("#sellers"); if (!el) return;
+  el.innerHTML = list.length ? `<div class="kick micro"><i></i>Top sellers</div><table class="board"><thead><tr><th>#</th><th>Seller</th><th class="r hm">Packs</th><th class="r">Reads</th><th class="r hm">Rating</th><th class="r">Earned</th></tr></thead><tbody>${list.map((s, i) => `<tr><td class="n">${i + 1}</td><td><span class="sl">${seal(s.owner)}<a href="${EXPLORER}/address/${s.owner}" target="_blank" rel="noopener">${short(s.owner)}</a></span></td><td class="r hm">${s.packs}</td><td class="r">${s.reads}</td><td class="r hm">${s.reviews ? s.rating.toFixed(1) + " / 5" : "·"}</td><td class="r"><b>${usd(s.earnedUsd)}</b> USDG</td></tr>`).join("")}</tbody></table><p class="note">Every read is a USDG payment on Robinhood Chain, straight to the seller. Click a seller to check it on the explorer.</p>` : "";
+}
+let pq; $("#packQ").addEventListener("input", () => { clearTimeout(pq); pq = setTimeout(loadPacks, 250); });
+$("#packSort").addEventListener("change", (e) => { ST.sort = e.target.value; renderPacks(); });
+
+async function buyDlg(id) {
+  const p = ST.packs.find((x) => x.id === id); if (!p) return;
+  if (!ST.account && !ST.opened[id]) { try { await connect(); } catch (e) { return fail(e); } }
+  if (ST.opened[id]) return showOpened(p, ST.opened[id]);
+  openDlg("Buy one read", `
+    <div class="sum">
+      <div><span>Pack</span><b>${esc(p.title)}</b></div>
+      <div><span>Seller</span><b class="mono">${short(p.owner)}</b></div>
+      <div><span>Content</span><b>${plural(p.items, "memory", "memories")}, signed by the seller</b></div>
+      <div><span>Network</span><b>Robinhood Chain, gas paid in ETH</b></div>
+      <div><span>Fingerprint</span><b>${p.anchor ? `Anchored on chain, checked after decryption` : "Not anchored"}</b></div>
+      <div class="tot"><span>You pay</span><b>${usd(p.priceUsd)} USDG</b></div>
+    </div>
+    ${p.preview ? `<div class="pv big"><span>Free preview</span>${esc(p.preview)}</div>` : ""}
+    <div id="bRev"></div>
+    ${unlocked() && !member() ? `<label class="chk"><input type="checkbox" id="bImp" checked> Save it to my vault</label>` : `<p class="dlg-note">Open your vault first if you want to keep this pack. Otherwise it is decrypted in this tab only.</p>`}
+    <ol class="prog" id="prog"><li data-k="wallet">Connect wallet</li><li data-k="pay">Confirm the USDG transfer</li><li data-k="confirm">Confirmed on Robinhood Chain</li><li data-k="claim">Sign the claim, no gas</li><li data-k="open">Decrypt in this tab</li></ol>
+    <p class="dlg-note">The USDG goes straight to the seller's wallet. ARGOS never holds it.</p>
+    <div class="dlg-a"><button class="b o" data-close id="payCancel">Cancel</button><button class="b" id="payBtn">Pay ${usd(p.priceUsd)} USDG</button></div>`);
+  const paid = { v: null };
+  $("#payBtn").addEventListener("click", () => pay(p, paid));
+  if (p.reviews) fetch(`/api/packs/${p.id}/reviews`).then((r) => r.json()).then((d) => { const el = $("#bRev"); if (el) el.innerHTML = reviewsHtml(d.reviews || []); }).catch(() => {});
+}
+async function pay(p, paid) {
+  const btn = $("#payBtn"), prog = $("#prog"), imp = !!$("#bImp")?.checked;
+  const mark = (k) => { let past = true; prog.querySelectorAll("li").forEach((li) => { if (li.dataset.k === k) { li.className = "cur"; past = false; } else li.className = past ? "done" : ""; }); };
+  prog.classList.add("run"); D.lock = true; btn.disabled = true; btn.textContent = "Processing"; $("#payCancel").hidden = true;
+  try {
+    mark("wallet"); if (!ST.account) await connect();
+    mark(paid.v ? "confirm" : "pay");
+    const res = await ST.client.buyPack(p.id, { importIt: imp, resume: paid.v, onStep: (s, d) => { if (s === "paid") paid.v = d; else mark(s); } });
+    mark("open");
+    ST.opened[p.id] = res; p.reads++;
+    if (imp) { await loadMem(); renderAll(); }
+    D.lock = false; closeDlg(); renderPacks(); showOpened(p, res, imp); loadStatus();
+  } catch (e) {
+    D.lock = false; fail(e); $("#payCancel").hidden = false; btn.disabled = false;
+    btn.textContent = paid.v ? "Finish without paying again" : `Pay ${usd(p.priceUsd)} USDG`;
+    if (!paid.v) { prog.classList.remove("run"); prog.querySelectorAll("li").forEach((li) => (li.className = "")); }
+  }
+}
+async function showOpened(p, res, imp) {
+  if (p.anchor && res.anchorOk === undefined) { try { res.anchorOk = await ST.client.checkAnchor(p, res.digest); } catch { res.anchorOk = false; } }
+  openDlg(p.title, `<div class="badges"><div class="badge ${res.verified ? "ok" : "bad"}">${res.verified ? CHECK + " Seller signature valid" : "Seller signature invalid"}</div>${p.anchor ? `<a class="badge ${res.anchorOk ? "ok" : "bad"}" href="${EXPLORER}/tx/${p.anchor}" target="_blank" rel="noopener">${res.anchorOk ? CHECK + " Matches its on-chain fingerprint" : "Does not match its on-chain fingerprint"}</a>` : ""}</div>
+    <ul class="dlg-mem">${res.items.map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>
+    ${ST.account && ST.account.toLowerCase() !== p.owner ? `<div class="rate" id="rate"><div class="micro">Rate this pack</div><div class="pick">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" aria-label="${n} stars"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 1.6l2.5 5.4 5.9.6-4.4 4 1.3 5.8L10 14.5 4.7 17.4 6 11.6 1.6 7.6l5.9-.6z" fill="currentColor"/></svg></button>`).join("")}</div><input id="rText" maxlength="280" placeholder="One line for other buyers (optional)"><button class="b s" id="rBtn" disabled>Post review</button><p class="dlg-note">Signed by the wallet that paid. Only buyers can review.</p></div>` : ""}
+    <p class="dlg-note">${imp ? "Saved to your vault, tagged pack:" + esc(p.id.slice(0, 8)) + "." : "Decrypted in this tab only. It is gone when you close the tab."}</p>
+    <div class="dlg-a"><a class="b o" href="${EXPLORER}/tx/${res.tx}" target="_blank" rel="noopener">View payment ↗</a><button class="b" data-close>Done</button></div>`, { wide: true });
+  const rate = $("#rate"); if (!rate) return;
+  let stars = 0;
+  const paint = (n) => rate.querySelectorAll("[data-star]").forEach((b) => b.classList.toggle("on", +b.dataset.star <= n));
+  rate.querySelectorAll("[data-star]").forEach((b) => { b.addEventListener("click", () => { stars = +b.dataset.star; paint(stars); $("#rBtn").disabled = false; }); b.addEventListener("mouseenter", () => paint(+b.dataset.star)); });
+  rate.querySelector(".pick").addEventListener("mouseleave", () => paint(stars));
+  $("#rBtn").addEventListener("click", async () => {
+    const b = $("#rBtn"); b.disabled = true; b.textContent = "Sign in your wallet";
+    try { await ST.client.reviewPack(p.id, res.tx, stars, $("#rText").value.trim()); rate.innerHTML = `<div class="badge ok">${CHECK} Review posted</div>`; loadPacks(); }
+    catch (e) { fail(e); b.disabled = false; b.textContent = "Post review"; }
+  });
+}
+function reviewsHtml(list) {
+  if (!list.length) return "";
+  return `<div class="revs"><div class="micro">Reviews from buyers</div>${list.slice(0, 5).map((r) => `<div class="rv">${STAR(r.stars)}<span class="who">${short(r.buyer)} · <a href="${EXPLORER}/tx/${r.tx}" target="_blank" rel="noopener">paid ↗</a></span>${r.text ? `<p>${esc(r.text)}</p>` : ""}</div>`).join("")}</div>`;
+}
+function sellDlg() {
+  const items = ST.mem.filter((m) => ST.sel.has(m.id));
+  if (!unlocked() || !items.length) { $("#open").scrollIntoView({ behavior: "smooth" }); return toast("Select memories in your vault first.", true); }
+  openDlg("Sell as a pack", `
+    <div class="dlg-list"><div class="micro">${plural(items.length, "memory", "memories")} in this pack</div><ul>${items.slice(0, 4).map((m) => `<li>${esc(m.text.slice(0, 160))}</li>`).join("")}${items.length > 4 ? `<li class="more">and ${items.length - 4} more</li>` : ""}</ul></div>
+    <label class="fl"><span>Title</span><input id="pTitle" maxlength="80" placeholder="e.g. My deploy playbook"></label>
+    <label class="fl"><span>What a buyer gets</span><textarea id="pAbout" maxlength="500" rows="3" placeholder="One or two lines"></textarea></label>
+    <div class="fl2"><label class="fl"><span>Tags</span><input id="pTags" maxlength="120" placeholder="Comma separated"></label>
+      <label class="fl"><span>Price per read</span><div class="suffix"><input id="pPrice" inputmode="decimal" maxlength="10" placeholder="0.50"><em>USDG</em></div></label></div>
+    <div class="prev" id="pPrev">Set a price between 0.01 and 1000 USDG.</div>
+    <label class="fl"><span>Free preview</span><select id="pPreview"><option value="">No preview</option>${items.map((m, i) => `<option value="${i}">${esc(m.text.slice(0, 70))}${m.text.length > 70 ? "…" : ""}</option>`).join("")}</select></label>
+    <p class="dlg-note" style="margin-top:-8px">The preview is shown to everyone, unencrypted. Pick something that makes people want the rest.</p>
+    <label class="chk"><input type="checkbox" id="pAnchor" checked> Anchor its fingerprint on Robinhood Chain (one small transaction to yourself, gas in ETH)</label>
+    <p class="dlg-note">Every read pays you in USDG on Robinhood Chain, straight to ${short(ST.account)}. The pack is sealed to the ARGOS server key, then re-sealed to each buyer once the payment is checked on chain.</p>
+    <div class="dlg-a"><button class="b o" data-close>Cancel</button><button class="b" id="pubBtn">Publish pack</button></div>`);
+  $("#pubBtn").addEventListener("click", () => publish(items));
+  $("#pPrice").addEventListener("input", (e) => { const v = Number(e.target.value.trim().replace(",", ".")); const okv = v >= .01 && v <= 1000; const pv = $("#pPrev"); pv.classList.toggle("ok", okv); pv.textContent = okv ? `Buyers pay ${usd(v)} USDG per read, straight to you.` : "Set a price between 0.01 and 1000 USDG."; });
+}
+async function publish(items) {
+  const title = $("#pTitle").value.trim(), priceUsd = Number($("#pPrice").value.trim().replace(",", "."));
+  if (title.length < 3) { $("#pTitle").focus(); return toast("Give the pack a title.", true); }
+  if (!(priceUsd >= .01 && priceUsd <= 1000)) { $("#pPrice").focus(); return toast("Price must be between 0.01 and 1000 USDG.", true); }
+  const b = $("#pubBtn"); b.disabled = true; b.textContent = "Sealing pack"; D.lock = true;
+  const anchor = $("#pAnchor").checked;
+  const steps = { publish: "Publishing", anchor: "Confirm the anchor in your wallet", anchoring: "Anchoring on Robinhood Chain" };
+  try {
+    await ST.client.publishPack({ title, about: $("#pAbout").value.trim(), tags: $("#pTags").value.split(",").map((t) => t.trim()).filter(Boolean), priceUsd, memoryIds: items.map((m) => m.id), anchor, preview: $("#pPreview").value === "" ? "" : items[+$("#pPreview").value].text.slice(0, 600), onStep: (k) => (b.textContent = steps[k] || k) });
+    D.lock = false; ST.sel.clear(); closeDlg(); renderAll(); await loadPacks(); loadStatus(); toast(anchor ? "Pack published and anchored on Robinhood Chain." : "Pack published. It is live in the Agora.");
+  } catch (e) {
+    D.lock = false;
+    if (e.published) { ST.sel.clear(); closeDlg(); renderAll(); await loadPacks(); toast("Pack published, but the anchor was not sent. It is live without its on-chain fingerprint.", true); }
+    else { fail(e); b.disabled = false; b.textContent = "Publish pack"; }
+  }
+}
+async function renderPublish() {
+  const el = $("#publishBox");
+  const head = `<div><div class="kick micro"><i></i>Publish</div><h3>Set your<br><em>own stele.</em></h3></div>`;
+  if (member()) { el.innerHTML = head + `<div><p>Only the owner of a vault can sell its memories. Open your own vault to publish a pack.</p></div>`; return; }
+  if (!unlocked()) { el.innerHTML = head + `<div><p>Open your vault, select the memories you want to sell and set a price per read. Buyers pay your wallet directly, in USDG.</p>${openBtn("c")}</div>`; return; }
+  const n = ST.sel.size;
+  el.innerHTML = head + `<div><p>${n ? plural(n, "memory", "memories") + " selected in your vault. Name the pack and set a price." : "Select memories in your vault, then sell them as a pack. Buyers pay your wallet directly, in USDG."}</p>
+    <div class="row">${n ? `<button class="b c" data-sell>Sell ${n} as a pack <span class="arr">→</span></button>` : `<a class="b c" href="#open">Choose memories <span class="arr">→</span></a>`}</div><div class="mine" id="mine"></div></div>`;
+  let mine = []; try { mine = (await ST.client.myPacks()).packs; } catch {}
+  const m = $("#mine"); if (!m || !mine.length) return;
+  m.innerHTML = `<table><thead><tr><th>Your packs</th><th class="r">Price</th><th class="r hm">Reads</th><th class="r">Earned</th><th></th></tr></thead><tbody>${mine.map((p) => `<tr><td>${esc(p.title)}</td><td class="r">${usd(p.priceUsd)}</td><td class="r hm">${p.reads}</td><td class="r">${usd(p.earnedUsd)}</td><td class="r"><button class="lk" data-unpub="${p.id}">Withdraw</button></td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderBuild() {
+  $("#mcpCfg").textContent = JSON.stringify({ mcpServers: { argos: { command: "npx", args: ["-y", location.origin + "/mcp/" + MCP_FILE], env: { VAULT_KEY: "sm1.your-key-from-the-eyes" } } } }, null, 2);
+  $("#x402ex").textContent = `# 1. ask: the answer is 402 with the payment terms
+curl -s ${location.origin}/api/x402/packs/PACK_ID
+
+# 2. send maxAmountRequired USDG to payTo on Robinhood Chain (4663)
+# 3. the paying wallet signs with personal_sign:
+#    "x402 memory pack PACK_ID\\ntx: TX_HASH_LOWERCASE\\nkey: sha256hex(X-Buyer-Key)"
+# 4. ask again with your ML-KEM-768 public key and the payment
+curl -s ${location.origin}/api/x402/packs/PACK_ID \\
+  -H "X-Buyer-Key: BASE64URL_ML_KEM_768_PUBLIC_KEY" \\
+  -H "X-PAYMENT: base64({x402Version:1,scheme:'exact-tx',network:'robinhood-chain',payload:{txHash,signature}})"`;
+}
+function renderAll() { renderSteps(); renderVault(); renderKeys(); renderPublish(); renderSel(); watch(); }
+
+const navLinks = [...document.querySelectorAll(".bar nav a")];
+const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+["oath", "vault", "eyes", "agora", "build"].forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+renderWallet(); renderAll(); renderBuild(); watch();
+await loadStatus(); loadPacks(); loadSellers();
+setInterval(loadStatus, 30000);
+
+</script>
+</body>
+</html>
