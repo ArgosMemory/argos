@@ -1,0 +1,28 @@
+{
+  "name": "argos",
+  "version": "3.0.0",
+  "description": "Sealed, post-quantum memory for AI agents on Robinhood Chain. ML-KEM-768, ML-DSA-65, MCP, x402.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://argosmemory.tech",
+  "keywords": ["ai-agents", "mcp", "memory", "post-quantum", "ml-kem", "ml-dsa", "x402", "robinhood-chain", "usdg", "cloudflare-workers", "encryption"],
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler dev --local --port 8787",
+    "test": "node test/e2e.mjs",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.0.1",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.5.2",
+    "ethers": "^6.13.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "wrangler": "^4.40.0"
+  },
+  "engines": { "node": ">=18" }
+}

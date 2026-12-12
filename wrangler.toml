@@ -1,0 +1,31 @@
+name = "argos"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "DB"
+id = "REPLACE_KV_ID"
+
+[[durable_objects.bindings]]
+name = "VAULT"
+class_name = "Vault"
+
+[[durable_objects.bindings]]
+name = "MARKET"
+class_name = "Market"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Vault", "Market"]
+
+[observability]
+enabled = true
+
+[vars]
+BRAND = "ARGOS"
