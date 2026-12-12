@@ -3,7 +3,7 @@
 # First run: creates the KV namespace and asks for the two secrets. Next runs: build + deploy only.
 set -e
 cd "$(dirname "$0")/.."
-[ -d node_modules ] || npm install --no-audit --no-fund
+if [ ! -d node_modules ] || ! cmp -s package.json node_modules/.pkg-stamp; then npm install --no-audit --no-fund && cp package.json node_modules/.pkg-stamp; fi
 
 if grep -q REPLACE_KV_ID wrangler.toml; then
   id=$(npx wrangler kv namespace create ARGOS_DB 2>&1 | grep -oE '[0-9a-f]{32}' | head -1)
