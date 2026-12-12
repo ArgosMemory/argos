@@ -19,7 +19,23 @@ export class Vault extends DurableObject {
       CREATE TABLE IF NOT EXISTS entries (id TEXT PRIMARY KEY, ver INTEGER, by TEXT, ts INTEGER, ct TEXT, sig TEXT);
       CREATE TABLE IF NOT EXISTS log (ts INTEGER, actor TEXT, action TEXT, ref TEXT);
     `);
+    // V4: self-destructing memories (exp = ms timestamp, NULL = forever)
+    if (!this.sql.exec("PRAGMA table_info(entries)").toArray().some((c) => c.name === "exp")) this.sql.exec("ALTER TABLE entries ADD COLUMN exp INTEGER");
   }
+
+  // expired memories: the ciphertext itself is deleted, not just hidden
+  purge() {
+    const gone = this.sql.exec("SELECT id FROM entries WHERE exp IS NOT NULL AND exp <= ?", Date.now()).toArray().map((r) => r.id);
+    if (!gone.length) return 0;
+    this.sql.exec("DELETE FROM entries WHERE exp IS NOT NULL AND exp <= ?", Date.now());
+    this.log("ttl", "expire", gone.join(","));
+    return gone.length;
+  }
+  async schedule() {
+    const next = this.sql.exec("SELECT MIN(exp) AS t FROM entries WHERE exp IS NOT NULL").one().t;
+    if (next) await this.ctx.storage.setAlarm(Math.max(next, Date.now() + 1000));
+  }
+  async alarm() { this.purge(); await this.schedule(); }
 
   meta() {
     const m = {};
@@ -54,6 +70,7 @@ export class Vault extends DurableObject {
     const M = req.method;
     const m = this.meta();
     try {
+      this.purge();
       if (p === "/init" && M === "POST") {
         if (req.headers.get("x-verified") !== "1") return err("unverified", 403);
         if (m.owner) return err("vault already exists", 409);
@@ -99,7 +116,7 @@ export class Vault extends DurableObject {
 
       if (p === "/entries" && M === "GET") {
         const since = parseInt(url.searchParams.get("since") || "0", 10);
-        const rows = this.sql.exec("SELECT id, ver, by, ts, ct, sig FROM entries WHERE ts > ? ORDER BY ts ASC", since).toArray();
+        const rows = this.sql.exec("SELECT id, ver, by, ts, ct, sig, exp FROM entries WHERE ts > ? ORDER BY ts ASC", since).toArray();
         touch("reads");
         if (who.role === "agent") this.log(who.id, "read", String(rows.length));
         return j({ ver, entries: rows });
@@ -116,12 +133,14 @@ export class Vault extends DurableObject {
           if (e.ver !== ver) return err("stale key version, reload", 409);
           if (e.by !== who.id) return err("by must be " + who.id);
           if (typeof e.ct !== "string" || e.ct.length > MAX_CT || typeof e.sig !== "string") return err("bad entry");
+          if (e.exp != null && (!Number.isSafeInteger(e.exp) || e.exp <= now || e.exp > now + 3650 * 864e5)) return err("bad exp");
         }
         this.ctx.storage.transactionSync(() => {
-          list.forEach((e, i) => this.sql.exec("INSERT OR REPLACE INTO entries (id, ver, by, ts, ct, sig) VALUES (?, ?, ?, ?, ?, ?)", e.id, e.ver, e.by, now + i, e.ct, e.sig));
+          list.forEach((e, i) => this.sql.exec("INSERT OR REPLACE INTO entries (id, ver, by, ts, ct, sig, exp) VALUES (?, ?, ?, ?, ?, ?, ?)", e.id, e.ver, e.by, now + i, e.ct, e.sig, e.exp ?? null));
           touch("writes");
           this.log(who.id, "write", list.map((e) => e.id).join(","));
         });
+        if (list.some((e) => e.exp)) await this.schedule();
         return j({ ok: true, ids: list.map((e) => e.id), ts: now });
       }
 
