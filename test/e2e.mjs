@@ -57,7 +57,7 @@ const a = mcp({ VAULT_KEY: wAgent.key });
 const init = await a.rq("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
 ok(init.result.serverInfo.name === "argos-memory", "MCP initialize");
 const tl = await a.rq("tools/list", {});
-ok(tl.result.tools.length === 7, "7 tools");
+ok(tl.result.tools.length === 9, "9 tools");
 let r = await a.tool("recall", { query: "deploy linux" });
 ok(!r.err && r.text.includes("Linux") && r.text.includes("signed ✓"), "agent recall decrypts owner memory");
 r = await a.tool("remember", { text: "Next chain to target is Robinhood Chain", tags: ["chain"] });

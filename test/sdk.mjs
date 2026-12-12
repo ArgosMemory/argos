@@ -1,0 +1,16 @@
+import { connect } from "../sdk/index.mjs";
+import { createClient } from "../shared/client.js";
+import { Wallet } from "ethers";
+const BASE="http://127.0.0.1:8787";
+const w=Wallet.createRandom(); const owner=createClient({base:BASE,brand:"ARGOS",wallet:{address:w.address.toLowerCase(),signMessage:(t)=>w.signMessage(t)}});
+await owner.unlock(); const ag=await owner.createAgent({label:"sdk",scope:"write"});
+const memory = connect({ key: ag.key, url: BASE, cacheDir: "/tmp/sdk-cache" });
+const id = await memory.remember("The user is allergic to peanuts", { pin: true, tags:["health"] });
+await memory.remember("Hotel door code is 4471", { ttlDays: 3 });
+await memory.remember("Ships with Cloudflare Workers and SQLite");
+const hits = await memory.recall("what food should I avoid?");
+console.log(hits[0].text, hits[0].signed, hits[0].pinned, hits[0].score);
+console.log((await memory.recent(2)).map(m=>m.text+" pinned="+m.pinned+" exp="+m.expiresAt));
+const t = memory.tools(); console.log(t.map(x=>x.name).join(","), JSON.stringify((await t[0].execute({query:"which database"}))[0].text));
+console.log(await memory.info());
+await memory.expire(id, 0); await memory.forget(id); console.log("left", (await memory.all()).length);
