@@ -1,0 +1,15 @@
+node_modules/
+build/
+.wrangler/
+.dev.vars
+.secrets/
+.deploy.log
+.site-url
+.seal_seed_backup
+*.log
+.DS_Store
+# build outputs
+public/index.html
+public/favicon.svg
+public/js/
+public/mcp/
